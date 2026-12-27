@@ -161,3 +161,16 @@ select{font-size:12px;line-height:18px;padding:4px 7px;min-width:90px}
 #savedState{line-height:1.5;max-width:75%}
 #buildVersion{margin-right:auto;padding-left:3px}
 #filters:not([hidden])~#choices{max-height:116px}
+
+
+/* Version checks are independent of course monitoring. */
+#updateDot{background:var(--wine);color:white;border-radius:5px;font-size:10px;padding:1px 4px}
+.update-box{border-top:1px solid var(--line)}
+#updateVersion{font:12px var(--mono);color:var(--muted);padding-left:4px}
+.update-option{margin-top:7px}
+#autoCheckUpdates{width:16px;height:16px;accent-color:var(--wine)}
+#updateStatus{margin:6px 0;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.update-links a{text-decoration:none;font-weight:600}
+.update-links a:hover{text-decoration:underline}
+#updateZip{padding:6px 11px;border-radius:8px;background:var(--wine);color:white;font-size:12px}
+#updateHelp{display:block;margin-top:9px;background:var(--faint);padding:8px 10px;border-radius:8px;line-height:1.6}

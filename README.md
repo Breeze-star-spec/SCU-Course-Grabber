@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.7/SCU-Course-Grabber-v1.5.7-Full.zip">📦 下载 v1.5.7 完整版（ZIP）</a></strong>
+  <strong><a href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.8/SCU-Course-Grabber-v1.5.8-Full.zip">📦 下载 v1.5.8 完整版（ZIP）</a></strong>
   　·　<a href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/latest">最新发布</a>
   　·　<a href="#安装与更新">安装与更新</a>
   　·　<a href="#常见问题">常见问题</a>
@@ -21,10 +21,16 @@
 
 ## 安装与更新
 
-1. **[下载完整包](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.7/SCU-Course-Grabber-v1.5.7-Full.zip)**，完整解压到准备长期保留的文件夹（解压后直接能看到 `manifest.json`，无需再进一层子文件夹）。后续版本请到[最新发布](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/latest)下载名称以 `-Full.zip` 结尾的附件。
+1. **[下载完整包](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.8/SCU-Course-Grabber-v1.5.8-Full.zip)**，完整解压到准备长期保留的文件夹（解压后直接能看到 `manifest.json`，无需再进一层子文件夹）。后续版本请到[最新发布](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/latest)下载名称以 `-Full.zip` 结尾的附件。
 2. **打开扩展管理页**。在 Chrome 地址栏输入 `chrome://extensions`，或在 Edge 输入 `edge://extensions`。
 3. **开启开发者模式**，点击「加载已解压的扩展程序」，选中直接包含 `manifest.json` 的文件夹。安装后请保留该目录。
 4. **固定插件图标**，在「设置」里点「测试通知」。想先熟悉界面，可以打开「离线演示」，无需登录教务系统。
+
+### 版本更新
+
+从 v1.5.8 起，扩展默认每天检查一次本仓库的最新正式版。有新版时，「设置」旁会出现「新」标记，同一版本最多推送一次桌面通知。点击通知可查看发布说明。也可以在「设置 → 版本更新」中手动检查，或关闭每天自动检查。
+
+发现新版后，点击「下载完整包」。如果作者还没上传完整包，可先查看发布页。扩展只检查版本，不会自动安装、替换本地文件或中断监看。
 
 **从旧版升级**　先停止监看。将新文件解压到原目录并覆盖，在扩展管理页点「重新加载」，再刷新教务页。如果改用新目录，请先停用旧扩展。可在「设置」底部核对版本号。
 
@@ -71,6 +77,8 @@
 
 从 v1.5.5 起，关闭自动登录会清除扩展保存的账号、密码和登录尝试记录。如果设置页提示旧版仍有登录信息，点「清除密码」。这不会影响浏览器密码管理器。
 
+版本检查只向 GitHub 的公开 Releases API 请求发布信息，不携带 Cookie、账号、验证码或选课数据。版本信息和上次提醒记录保存在本机。
+
 本地 OCR 默认开启，可在设置中关闭。请核对识别结果。扩展的站点权限限于教务和统一身份认证域名。
 
 <details>
@@ -79,8 +87,8 @@
 | 权限 | 用途 |
 | --- | --- |
 | `activeTab`、`scripting` | 读取当前教务页的查询结果，与页面交互 |
-| `alarms` | 安排下一次查询 |
-| `notifications` | 发送余量提醒和状态通知 |
+| `alarms` | 定时查询余量、检查新版本 |
+| `notifications` | 发送余量提醒、状态通知和新版提醒 |
 | `storage` | 在本机保存监看目标、查询间隔、偏好以及可选的登录信息 |
 
 </details>
@@ -102,7 +110,7 @@
 使用 Node.js 20 或更高版本，在仓库根目录运行以下命令。
 
 ```sh
-node --test tests/popup.test.cjs
+node --test
 ```
 
 图标由矢量源生成，修改图标后可运行以下命令重新生成 16 / 32 / 48 / 128 px PNG（使用本机 Chrome 或 Edge 渲染，无需安装 npm 依赖）：
@@ -117,7 +125,7 @@ node scripts/render-icons.mjs
 node scripts/render-previews.mjs
 ```
 
-5 项离线测试覆盖弹窗控件、课程筛选、关闭自动登录、旧版数据清理及清理失败时的提示。测试使用模拟数据，尚未用真实教务账号验证线上选课全流程。教务页面改版可能影响兼容性。
+离线测试覆盖品牌显示、弹窗控件、课程筛选、登录信息清理、版本比较、下载链接和重复提醒等场景。测试使用模拟数据，尚未用真实教务账号验证线上选课全流程。教务页面改版可能影响兼容性。
 
 ## 参考与致谢
 

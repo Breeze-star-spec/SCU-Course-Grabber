@@ -13,7 +13,7 @@
 </header>
 <nav class="tabs" aria-label="页面">
   <button id="courseTab" aria-controls="courses" aria-pressed="true"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4m8-4v4M3 9h18M7 13h3m4 0h3M7 17h3"/></svg>课程监看</button>
-  <button id="prefsTab" aria-controls="prefs" aria-pressed="false"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.4"/><circle cx="15" cy="17" r="2.4"/></svg>设置</button>
+  <button id="prefsTab" aria-controls="prefs" aria-pressed="false"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.4"/><circle cx="15" cy="17" r="2.4"/></svg>设置<span id="updateDot" hidden title="有新版可用" aria-label="有新版可用">新</span></button>
   <button id="demo"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg>离线演示</button>
 </nav>
 <main>
@@ -57,6 +57,16 @@
 </div>
 <section id="prefs" class="scroll" hidden>
  <div class="pref row"><div><h2>桌面通知</h2><small>检查浏览器能否发出提醒</small></div><button id="test" class="link"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10c0-9 14-9 14 0 0 6 2 6 2 7H3c0-1 2-1 2-7M10 20q2 3 4 0M12 2v1"/></svg>测试通知</button></div>
+ <section class="pref update-box" aria-label="版本更新">
+  <div class="row"><h2>版本更新 <small id="updateVersion"></small></h2><button id="checkUpdates" class="link" type="button">检查更新</button></div>
+  <div class="row update-option"><label for="autoCheckUpdates">每天自动检查 GitHub 正式版</label><input type="checkbox" role="switch" id="autoCheckUpdates" checked></div>
+  <p id="updateStatus" role="status">正在读取版本信息…</p>
+  <div class="row update-links">
+    <a id="updatePage" class="link" href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/latest" target="_blank" rel="noreferrer noopener">查看发布页 ↗</a>
+    <a id="updateZip" hidden target="_blank" rel="noreferrer noopener">下载完整包 ↓</a>
+  </div>
+  <small id="updateHelp" hidden>停止监看后，将 ZIP 解压到原目录并覆盖。在扩展管理页点「重新加载」，再刷新教务页。</small>
+ </section>
  <div class="privacy"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 8 3v6c0 5-5 9-8 11-3-2-8-6-8-11V5zM8 12l3 3 5-6"/></svg><div><b>账号安全</b><p>插件会在本机明文保存账号和密码。关闭自动登录会删除插件保存的账号和密码。公共电脑请使用学校页面手动登录。</p></div></div>
  <div class="ocr-box pref">
   <label class="auto"><input id="ocrEnabled" type="checkbox"> 本地 OCR 自动填验证码</label>
@@ -75,4 +85,4 @@
  <footer>SCU Course Grabber · <span id="buildVersion"></span><span>请保持教务页打开并登录</span></footer>
 </section>
 </main>
-<p id="note" role="status"></p><script src="popup.js"></script><script src="view.js"></script></body></html>
+<p id="note" role="status"></p><script src="popup.js"></script><script src="view.js"></script><script src="updates.js"></script></body></html>

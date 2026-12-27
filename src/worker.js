@@ -1,4 +1,4 @@
-importScripts('page.js');
+importScripts('page.js','updates.js');
 // Injected into MAIN world on id.scu.edu.cn (only when auto-login runs there).
 // Reports ONLY status/code/error_description of rest_token; never forwards tokens or passwords.
 function installRestTokenHook() {
@@ -463,6 +463,8 @@ chrome.runtime.onMessage.addListener((m,sender,send)=>{
   if(sender.id!==chrome.runtime.id || sender.url!==chrome.runtime.getURL('src/popup/popup.html')) return;
   (async()=>{
     switch(m.type) {
+      case 'updateStatus': return updates.status();
+      case 'checkUpdates': return updates.check(true);
       case 'scan': return inspect(m.tabId);
       case 'preview': return m.auto===true ? previewAuto(m) : enrollment(m,'preview');
       case 'start': await serial(()=>start(m)); check();return true;
