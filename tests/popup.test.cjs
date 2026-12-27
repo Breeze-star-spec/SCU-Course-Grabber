@@ -57,6 +57,15 @@ async function fixture(seed = {}) {
   return {ids, saved, local, ctx};
 }
 
+test('brand name is English across manifest and UI pages', () => {
+  const manifest = JSON.parse(read('manifest.json'));
+  assert.equal(manifest.name, 'SCU Course Grabber');
+  assert.equal(manifest.action.default_title, 'SCU Course Grabber');
+  assert.match(html, /<h1>SCU Course Grabber<\/h1>/);
+  assert.doesNotMatch(html, /川大蹲课助手/);
+  assert.doesNotMatch(read('demo.html'), /川大蹲课助手/);
+});
+
 test('popup bindings exist and IDs are unique', () => {
   const names = [...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(names.length,new Set(names).size);
