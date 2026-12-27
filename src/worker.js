@@ -1,4 +1,4 @@
-importScripts('page.js','updates.js','independent.js','independentAuto.js');
+importScripts('page.js','updates.js','independent.js','independentAuto.js','catalog.js');
 // Injected into MAIN world on id.scu.edu.cn (only when auto-login runs there).
 // Reports ONLY status/code/error_description of rest_token; never forwards tokens or passwords.
 function installRestTokenHook() {
@@ -283,6 +283,49 @@ async function onceRoundBatch(s, candidates, approvals) {
     try { await notify('提交未成功，已转手动提醒监控',manualAdded.slice(0,2).join('；')+'（这些班仍会继续查余量并在放名额时通知你）','seat-manual-'+Date.now()); } catch {}
   }
 }
+// Serialize the change, not the network request. An intervening Stop must win.
+async function catalogLookup(m) {
+  const {code,section,name,period}=m;
+  if(!/^[A-Z0-9-]{3,24}$/.test(code) || !/^\d{1,4}$/.test(section) || !name || typeof name!=='string')
+    throw Error('课程库编号有误，请更新完整包。');
+  const before=await get();
+  const canAppend=s=>s.state==='watch' && s.independent && !s.autoMode;
+  if(m.watch && before.state!=='idle' && !canAppend(before))
+    throw Error(before.state==='busy'?'本轮正在查询，结束后再添加。':'请先在「课程监看」停止或重设现有任务。');
+  const rows=await independent.lookup(code);
+  const checked=Date.now();
+  const found=courseCatalog.resolve(rows,code,section,name);
+  if(!m.watch || found.error) return {rows,checked};
+  return serial(async()=>{
+    const cur=await get();
+    if(before.token!==cur.token || before.state!==cur.state) throw Error('任务状态已变化，请重新添加。');
+    let task;
+    if(cur.state==='idle') {
+      if(![0.5,0.75,1,2,3,5,10].includes(period)) throw Error('请先选择监看间隔。');
+      task=independent.create({ids:[found.key],period});
+      task.round=1;
+      task.next=checked+period*60000;
+      await chrome.notifications.clear(notice);
+      await chrome.alarms.create(alarm,{when:task.next,periodInMinutes:period});
+    } else {
+      if(!canAppend(cur)) throw Error('当前任务不能追加，请先停止监看。');
+      if(cur.ids.some(id=>courseCatalog.equal(id,code,section))) throw Error('该班已在监看中。');
+      if(cur.ids.length>=20) throw Error('最多监看 20 个班，请先精简清单。');
+      task=cur;
+      task.ids.push(found.key);
+    }
+    const pos=task.ids.length-1;
+    task.counts[pos]=found.seats;
+    task.labels[pos]=found.seats===null?'未确认':'';
+    task.checked=checked;
+    task.available[found.key]=found.seats>0;
+    task.message=found.key+' 已加入独立监看 · '+(found.seats===null?'余量未确认':'余 '+found.seats+' 人');
+    await save(task);
+    if(found.seats>0) await notify('教学班有余量',task.message+'。请手动选课。').catch(()=>{});
+    return {rows,checked,added:found.key};
+  });
+}
+
 async function start(m) {
   const current=await get();
   if(['watch','busy'].includes(current.state)) throw Error('请先停止当前监看。');
@@ -489,6 +532,7 @@ chrome.runtime.onMessage.addListener((m,sender,send)=>{
     switch(m.type) {
       case 'updateStatus': return updates.status();
       case 'checkUpdates': return updates.check(true);
+      case 'catalogLookup': return catalogLookup(m);
       case 'lookup': return independent.lookup(m.code);
       case 'scan': return inspect(m.tabId);
       case 'preview': if(m.independent===true && m.auto===true) return independentAuto.preview(m);

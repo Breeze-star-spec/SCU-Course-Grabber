@@ -185,3 +185,36 @@ select{font-size:12px;line-height:18px;padding:4px 7px;min-width:90px}
 #lookupHint:not(:empty),#directHelp{display:block;line-height:1.6;font-size:12px;padding:1px 0 7px}
 #lookupHint{color:var(--wine)}
 #directHelp{padding:8px 0 11px}
+
+/* Course library keeps the filters and page controls visible while the list scrolls. */
+.seat .tabs{gap:16px;padding-inline:16px}
+.seat .tabs button{gap:4px}
+#catalogPane{display:flex;flex-direction:column;min-height:0;height:442px}
+.lib-filters,.lib-foot{flex:none;padding:10px 16px;background:white}
+.lib-filters{border-bottom:1px solid var(--line)}
+.lib-filters b{font-size:13px}
+#libSearch{margin:6px 0;width:100%;padding:7px 11px;background:var(--faint);border:1px solid var(--line);border-radius:8px}
+.lib-grid{display:grid;grid-template-columns:1.65fr 1fr 1fr 1fr 1fr;gap:4px}
+.lib-grid select{width:100%;height:30px;padding:3px 2px;border-radius:6px;font-size:12px;border-color:var(--line)}
+.lib-meta{margin-top:7px;color:var(--muted);font-size:11px}
+#libTotal{color:var(--wine);font-weight:650}
+#libList{flex:1 1 0;background:var(--faint);padding:0 12px}
+.lib-card{margin:8px 0;background:white;border:1px solid var(--line);border-radius:12px;padding:10px 12px;line-height:1.5;overflow-wrap:anywhere}
+.lib-card .row{align-items:flex-start}
+.lib-card b{font-size:14px;line-height:21px}
+.lib-num{flex:none;font-size:11px;color:var(--muted);background:var(--faint);border-radius:6px;padding:2px 6px;font-variant-numeric:tabular-nums}
+.lib-num[data-ready=true]{background:#e7f6ef;color:#006343;font-weight:600}
+.lib-info{margin:4px 0;display:flex;flex-wrap:wrap;column-gap:8px;color:var(--muted);font-size:12px}
+.lib-info code{font:600 12px/18px var(--mono);color:var(--ink)}
+.lib-card summary{cursor:pointer}
+.lib-time,.lib-teacher,.lib-card summary{font-size:12px}
+.lib-time{color:var(--muted);margin-top:3px}
+.lib-actions{display:flex;gap:6px;margin-top:9px}
+.lib-actions button,.lib-foot button:not(.link){font-size:12px;line-height:18px;padding:4px 10px;border-radius:7px}
+.lib-actions button:first-child{margin-right:auto;color:var(--red);background:var(--tint);border-color:transparent}
+.lib-actions .lib-watch{background:var(--wine);color:white;border-color:transparent;min-width:74px}
+.lib-actions .lib-watch:enabled:hover{background:var(--red)}
+.lib-foot{border-top:1px solid var(--line);padding-top:7px;font-size:12px}
+#libNote{max-height:55px;overflow:auto;margin-bottom:6px;color:var(--muted)}
+.lib-empty{padding:25px 12px;text-align:center;color:var(--muted)}
+@media(max-width:384px){.seat .tabs{gap:10px;padding-inline:10px}.seat #demo svg{display:none}}

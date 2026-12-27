@@ -1,12 +1,12 @@
 <h1 align="center">SCU Course Grabber</h1>
 
 <p align="center">
-  四川大学本科选课助手。按课程号跨页面监看多个教学班，发现空位时发送桌面通知，或按已确认的清单自动选课。<br>
+  四川大学本科选课助手。按课名、教师和时段筛选课程，一键监看多个教学班，发现空位时发送桌面通知，或按已确认的清单自动选课。<br>
   <sub>桌面版 Chrome / Edge 116+　·　最多关注 20 个教学班 / 持续蹲抢 10 个　·　支持离线演示</sub>
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.10/SCU-Course-Grabber-v1.5.10-Full.zip">📦 下载 v1.5.10 完整版（ZIP）</a></strong>
+  <strong><a href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.11/SCU-Course-Grabber-v1.5.11-Full.zip">📦 下载 v1.5.11 完整版（ZIP）</a></strong>
   　·　<a href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.8/SCU-Course-Grabber-Updater.exe">Windows 更新器</a>
   　·　<a href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/latest">最新发布</a>
   　·　<a href="#安装与更新">安装与更新</a>
@@ -22,7 +22,7 @@
 
 ## 安装与更新
 
-1. **[下载完整包](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.10/SCU-Course-Grabber-v1.5.10-Full.zip)**，完整解压到准备长期保留的文件夹（解压后直接能看到 `manifest.json`，无需再进一层子文件夹）。后续版本请到[最新发布](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/latest)下载名称以 `-Full.zip` 结尾的附件。
+1. **[下载完整包](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.11/SCU-Course-Grabber-v1.5.11-Full.zip)**，完整解压到准备长期保留的文件夹（解压后直接能看到 `manifest.json`，无需再进一层子文件夹）。后续版本请到[最新发布](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/latest)下载名称以 `-Full.zip` 结尾的附件。
 2. **打开扩展管理页**。在 Chrome 地址栏输入 `chrome://extensions`，或在 Edge 输入 `edge://extensions`。
 3. **开启开发者模式**，点击「加载已解压的扩展程序」，选中直接包含 `manifest.json` 的文件夹。安装后请保留该目录。
 4. **固定插件图标**，在「设置」里点「测试通知」。想先熟悉界面，可以打开「离线演示」，无需登录教务系统。
@@ -36,6 +36,17 @@
 更新器只在双击时运行。它检查本仓库最新正式版，核对完整包的 SHA-256，备份并替换运行文件。放在其他位置时，首次启动请选择已加载的 `manifest.json`。详见[更新器说明与源码](tools/windows-updater/)。此工具未做代码签名，原 ZIP 安装方式仍然可用。
 
 **手动升级**　先停止监看。将新文件解压到原目录并覆盖，在扩展管理页点「重新加载」，再刷新教务页。如果改用新目录，请先停用旧扩展。可在「设置」底部核对版本号。
+
+## 课程库与实时余量
+
+课程库收录 2026–2027 学年第 2 学期的 2,625 个课程号、6,411 个教学班。数据来自 2026 年 12 月 27 日的排课表，已将同一教学班的多条时间记录合并。排课信息为本地快照，实际安排请核对教务系统。
+
+1. 点「课程库」，搜索课名、教师、学院、课程号或编号。用空格组合关键词，例如「天线 王策」。可叠加学院、校区、学分、星期和节次。点开时间可查看同班其他时段。「未排」表示原表没有给出上课时间。
+2. 在同一浏览器登录教务系统后点「查余量」，刷新该课程返回的各班余量。数字旁是查询时间。未匹配、余量未确认都不等于零。原表中省略的课序号前导零以教务系统返回值为准，遇到同号多班或课名冲突会停止添加。
+3. 「＋监看」立即用当前间隔开启独立余量提醒，已有独立提醒任务时追加该班（最多 20 个班）。不会启动自动选课，也不会修改运行中的自动选课任务。到「课程监看」查看或停止。使用中的浏览器需要保持运行和登录有效。
+4. 如需先整理优先级，请在没有运行任务时点「加入清单」。编号会追加到「独立查询」草稿，再到「课程监看」核对并开始。草稿与运行任务分开，点击「＋监看」只添加所点的班。
+
+搜索筛选在本机完成，首次打开课程库时才加载数据。课程库不保存教务系统的实时余量，重新打开弹窗后请重新查询。
 
 ## 第一次监看
 
@@ -134,6 +145,7 @@
 | 目录 | 内容 |
 | --- | --- |
 | [src/](src/) | 后台任务、教务页交互和共享样式 |
+| [src/catalog.json](src/catalog.json) | 按课程号和课序号合并的排课数据。每行依次是课程号、课序号、课名、教师、院系、开课校区、学分和时段。时段依次为星期、起始节、结束节、周次和不同于开课校区的上课校区。 |
 | [src/popup/](src/popup/) | 扩展弹窗、课程筛选与设置 |
 | [src/demo/](src/demo/) | 离线演示页面和模拟数据 |
 | [icons/](icons/) | 川大主题扩展图标和通知图标（锦绣红与凤钟楼飞檐钟形原创矢量设计，源文件 `icon.svg`） |

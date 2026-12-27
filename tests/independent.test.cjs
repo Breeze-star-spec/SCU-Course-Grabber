@@ -33,7 +33,7 @@ function fixture(reply) {
   });
   vm.runInContext(read('worker.js'),env);
   const run=expr=>vm.runInContext(expr,env);
-  return {chrome,requests,notices,opened,alarms,preview:ids=>run("independentAuto").preview({tabId:12,period:1,ids}),get watch(){return watch;},
+  return {catalog:env.catalogLookup,chrome,requests,notices,opened,alarms,preview:ids=>run("independentAuto").preview({tabId:12,period:1,ids}),get watch(){return watch;},
     start:(ids,extra={})=>env.start({tabId:12,ids,period:1,independent:true,...extra}),
     lookup:code=>run('independent').lookup(code),remove:id=>removed(id),focus:env.focus,
     tick:()=>{watch.next=0;return env.check();},
@@ -212,4 +212,29 @@ test('challenge, existing record, active page, occupied seat and Stop never subm
     assert.equal(f.watch.state,state);
     assert.deepEqual(f.submitted,[]);
   }
+});
+
+test('catalog starts independent reminders, appends without replacing and reflects first live seats',async()=>{
+  const f=fixture(code=>response({rows:[row(code,'01',code==='A100'?0:3)]}));
+  const add=code=>f.catalog({watch:true,code,section:'1',name:'测试课',period:1});
+  assert.equal((await add('A100')).added,'A100_01');
+  assert.equal(f.watch.independent,true);
+  assert.ok(!f.watch.autoMode);
+  assert.equal(f.alarms.has('check'),true);
+  await add('B100');
+  assert.deepEqual(f.watch.ids,['A100_01','B100_01']);
+  assert.deepEqual(f.watch.counts,[0,3]);
+  await assert.rejects(add('A100'),/已在/);
+  await f.tick();
+  assert.equal(f.notices.length,1);
+});
+test('catalog lookup cannot arm ambiguous results or alter a confirmed auto list',async()=>{
+  const f=fixture(code=>response({rows:[row(code,'01',0),row(code,'1',0)]}));
+  const arg={watch:true,code:'A100',section:'1',name:'测试课',period:1};
+  assert.equal((await f.catalog(arg)).added,undefined);
+  assert.equal(f.watch,undefined);
+  const g=automatic();
+  await g.arm(['B200_01']);
+  await assert.rejects(g.catalog(arg),/重设/);
+  assert.deepEqual(g.watch.ids,['B200_01']);
 });

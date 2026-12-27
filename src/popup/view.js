@@ -2,13 +2,16 @@
 (() => {
   'use strict';
   const by = id => document.getElementById(id);
-  function tab(prefs) {
-    by('courses').hidden = prefs;
+  function tab(prefs,library=false) {
+    by('catalogPane').hidden=!library;
+    by('catalogTab').setAttribute('aria-pressed',String(library));
+    by('courses').hidden = prefs || library;
     by('prefs').hidden = !prefs;
-    by('courseTab').setAttribute('aria-pressed', String(!prefs));
+    by('courseTab').setAttribute('aria-pressed', String(!prefs && !library));
     by('prefsTab').setAttribute('aria-pressed', String(prefs));
   }
   by('courseTab').addEventListener('click', () => tab(false));
+  by('catalogTab').addEventListener('click',()=>tab(false,true));
   by('prefsTab').addEventListener('click', () => tab(true));
   function element(tag, text, style) {
     const e = document.createElement(tag);
