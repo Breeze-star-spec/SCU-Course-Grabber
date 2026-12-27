@@ -13,8 +13,8 @@
 </p>
 
 <p align="center">
-  <a href="docs/images/courses.png"><img src="docs/images/courses.png" width="380" alt="课程监看弹窗，搜索「信号」并勾选两个教学班"></a>
-  <a href="docs/images/availability.png"><img src="docs/images/availability.png" width="380" alt="发现余量的弹窗，数字信号处理 03 班空出 3 个名额，监看已暂停"></a>
+  <a href="docs/images/courses-v1.5.7.png"><img src="docs/images/courses-v1.5.7.png" width="380" alt="课程监看弹窗，搜索「信号」并勾选两个教学班"></a>
+  <a href="docs/images/availability-v1.5.7.png"><img src="docs/images/availability-v1.5.7.png" width="380" alt="发现余量的弹窗，数字信号处理 03 班空出 3 个名额，监看已暂停"></a>
 </p>
 
 <p align="center"><sub>v1.5.7 锦绣红主题界面示意　·　课程筛选与余量提醒　·　班级与余量均为模拟数据，点击图片可放大</sub></p>

@@ -13,6 +13,7 @@ const bodyInner = popupHtml
   .split(/<script/i)[0];
 const uiCss = fs.readFileSync(path.join(root, 'src/ui.css'), 'utf8');
 const viewJs = fs.readFileSync(path.join(root, 'src/popup/view.js'), 'utf8');
+const version = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8')).version;
 
 function findBrowser() {
   const candidates = [
@@ -49,8 +50,9 @@ const sharedMock = `
   ).join('');
 `;
 
+// Versioned filenames bust GitHub/browser image caches when README previews change.
 const scenarios = {
-  'courses.png': {
+  [`courses-v${version}.png`]: {
     setup: `
       ${sharedMock}
       by('ids').value = '201001010_01\\n201003020_03';
@@ -60,7 +62,7 @@ const scenarios = {
     `,
     after: ''
   },
-  'availability.png': {
+  [`availability-v${version}.png`]: {
     setup: sharedMock,
     after: `
       by('setup').hidden = true;
