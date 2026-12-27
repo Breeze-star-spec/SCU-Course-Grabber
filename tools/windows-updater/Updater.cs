@@ -189,6 +189,7 @@ internal static class Updater
         }
         foreach(string path in new[]{"manifest.json","src/worker.js","src/page.js","src/ui.css","src/popup/popup.html",
             "src/popup/popup.js","src/popup/view.js","src/popup/updates.js","src/updates.js",
+            "src/independent.js","src/independentAuto.js","src/catalog.js","src/catalog.json","src/popup/library.js",
             "icons/16.png","icons/32.png","icons/48.png","icons/128.png","ocr/content.js",
             "ocr/model-assets.js","ocr/centroid-engine.js","ocr/zhjw-engine.js","ocr/autologin.js",
             "src/demo/demo.html","src/demo/demo.css","src/demo/demo.js"})

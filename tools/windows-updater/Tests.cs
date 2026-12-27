@@ -27,10 +27,11 @@ static class Tests
         Assert(rel.assets.Length==1,"expected one ZIP");
         var manifest=Path.Combine(root,"manifest.json");
         var current=Updater.Local(root);
-        Assert(current.version=="1.5.7","test requires v1.5.7");
+        Assert(new Version(current.version)<new Version(rel.tag_name.Substring(1)),"test requires a newer release zip");
+        string tag=rel.tag_name;
         File.WriteAllText(Path.Combine(root,"keep.txt"),"preserve");
         Func<string,byte[]> fetch=url=>{
-            Assert(url=="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.8/SCU-Course-Grabber-v1.5.8-Full.zip","source");
+            Assert(url=="https://github.com/"+Updater.Repo+"/releases/download/"+tag+"/"+rel.assets[0].name,"source");
             return data;
         };
         var original=File.ReadAllBytes(manifest);
@@ -53,6 +54,26 @@ static class Tests
         rel.prerelease=true;
         Reject(()=>Updater.Update(root,current,rel,fetch,Console.WriteLine));
         rel.prerelease=false;
+        foreach(string missing in new[]{"src/catalog.json","src/independent.js","src/independentAuto.js","src/catalog.js","src/popup/library.js"}) {
+            byte[] incomplete;
+            using(var m=new MemoryStream()) {
+                using(var srcZip=new ZipArchive(new MemoryStream(data),ZipArchiveMode.Read)) {
+                    using(var dstZip=new ZipArchive(m,ZipArchiveMode.Create,true)) {
+                        foreach(var entry in srcZip.Entries) {
+                            if(entry.FullName==missing || entry.FullName.EndsWith("/",StringComparison.Ordinal)) continue;
+                            var copy=dstZip.CreateEntry(entry.FullName);
+                            using(var s=entry.Open()) using(var d=copy.Open()) s.CopyTo(d);
+                        }
+                    }
+                }
+                incomplete=m.ToArray();
+            }
+            SetHash(rel,incomplete);
+            Reject(()=>Updater.Update(root,current,rel,url=>incomplete,Console.WriteLine));
+            Assert(File.ReadAllBytes(manifest).SequenceEqual(original),"incomplete package changed manifest: "+missing);
+        }
+        rel.assets[0].size=data.Length;
+        rel.assets[0].digest=digest;
         var existing=Directory.GetFiles(root,"*",SearchOption.AllDirectories).ToDictionary(p=>p,p=>File.ReadAllBytes(p));
         bool rolled=false;
         using(File.Open(manifest,FileMode.Open,FileAccess.Read,FileShare.Read)) {
@@ -61,13 +82,13 @@ static class Tests
         }
         Assert(rolled,"expected automatic rollback");
         Assert(existing.All(e=>File.ReadAllBytes(e.Key).SequenceEqual(e.Value)),"rollback changed old files");
-        Assert(!File.Exists(Path.Combine(root,"src","updates.js")),"new file left after rollback");
+        Assert(Directory.GetFiles(root,"*",SearchOption.AllDirectories).Length==existing.Count,"new file left after rollback");
         Console.WriteLine("PASS digest, ZIP traversal, prerelease filtering, locked-file rollback");
         var result=Updater.Update(root,current,rel,fetch,Console.WriteLine);
         var backup=result.Split('\n').Last();
         Assert(File.ReadAllBytes(Path.Combine(backup,"manifest.json")).SequenceEqual(original),"backup");
         Assert(File.ReadAllText(Path.Combine(root,"keep.txt"))=="preserve","extra file");
-        Assert(Updater.Local(root).version=="1.5.8","version");
+        Assert(Updater.Local(root).version==tag.Substring(1),"version");
         using (var z=new ZipArchive(new MemoryStream(data))) {
             foreach(var e in z.Entries.Where(e=>e.FullName=="manifest.json" || e.FullName.StartsWith("src/") || e.FullName.StartsWith("icons/") || e.FullName.StartsWith("ocr/"))) {
                 using(var source=e.Open()) using(var mem=new MemoryStream()) {
@@ -80,7 +101,7 @@ static class Tests
         Updater.Update(root,Updater.Local(root),rel,never,Console.WriteLine);
         rel.tag_name="v1.5.7";
         Updater.Update(root,Updater.Local(root),rel,never,Console.WriteLine);
-        Console.WriteLine("PASS v1.5.7 -> v1.5.8, backup, identical version and downgrade prevention");
+        Console.WriteLine("PASS upgrade, missing-module rejection, backup, identical version and downgrade prevention");
         if (args.Length>3) Console.WriteLine(Updater.Run(Path.GetFullPath(args[3]), Console.WriteLine));
     }
 }

@@ -14,11 +14,11 @@
 </p>
 
 <p align="center">
-  <a href="docs/images/courses-v1.5.7.png"><img src="docs/images/courses-v1.5.7.png" width="380" alt="课程监看弹窗，搜索「信号」并勾选两个教学班"></a>
-  <a href="docs/images/availability-v1.5.7.png"><img src="docs/images/availability-v1.5.7.png" width="380" alt="发现余量的弹窗，数字信号处理 03 班空出 3 个名额，监看已暂停"></a>
+  <a href="docs/images/courses-v1.5.11.png"><img src="docs/images/courses-v1.5.11.png" width="380" alt="课程监看弹窗，搜索「信号」并勾选两个教学班"></a>
+  <a href="docs/images/availability-v1.5.11.png"><img src="docs/images/availability-v1.5.11.png" width="380" alt="发现余量的弹窗，数字信号处理 03 班空出 3 个名额，监看已暂停"></a>
 </p>
 
-<p align="center"><sub>v1.5.7 锦绣红主题界面示意　·　课程筛选与余量提醒　·　班级与余量均为模拟数据，点击图片可放大</sub></p>
+<p align="center"><sub>v1.5.11 锦绣红界面与课程库标签示意　·　课程筛选与余量提醒　·　班级与余量均为模拟数据，点击图片可放大</sub></p>
 
 ## 安装与更新
 
@@ -33,9 +33,9 @@
 
 **Windows 用户可以免解压更新。** [下载独立更新器](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.8/SCU-Course-Grabber-Updater.exe)，将它放到已安装扩展的 `manifest.json` 旁边。以后收到新版提醒，先停止监看，双击更新器。看到「文件更新完成」后，在浏览器扩展管理页点击「重新加载」，再刷新教务页。
 
-更新器只在双击时运行。它检查本仓库最新正式版，核对完整包的 SHA-256，备份并替换运行文件。放在其他位置时，首次启动请选择已加载的 `manifest.json`。详见[更新器说明与源码](tools/windows-updater/)。此工具未做代码签名，原 ZIP 安装方式仍然可用。
+更新器只在双击时运行。它检查本仓库最新正式版，核对完整包的 SHA-256，备份并替换运行文件。放在其他位置时，首次启动请选择已加载的 `manifest.json`。详见[更新器说明与源码](tools/windows-updater/)。此工具未做代码签名：浏览器下载时可能提示风险需点「保留」，Windows SmartScreen 提示「未知发布者」时可点「更多信息 → 仍要运行」。确认文件来自本仓库 Release 再操作；不想忽略系统提示可直接用下面的 ZIP 手动安装。
 
-**手动升级**　先停止监看。将新文件解压到原目录并覆盖，在扩展管理页点「重新加载」，再刷新教务页。如果改用新目录，请先停用旧扩展。可在「设置」底部核对版本号。
+**手动升级**　先停止监看。将新文件解压到原目录并覆盖，在扩展管理页点「重新加载」，再刷新教务页。如果改用新目录，请先停用旧扩展。从 v1.5.7 或更早的拍平安装包升级到带 `src/` 目录的包时，建议直接解压到全新空文件夹后重新加载（旧根目录下的 `worker.js`、`popup.html` 等文件不会被新包覆盖，留着只会干扰辨认）。可在「设置」底部核对版本号。
 
 ## 课程库与实时余量
 
@@ -165,7 +165,7 @@ node --test
 node scripts/render-icons.mjs
 ```
 
-修改弹窗界面后，可运行以下命令使用真实 HTML/CSS 重新渲染上方两张 README 预览图：
+修改弹窗界面后，可运行以下命令使用真实 HTML/CSS 重新渲染上方两张 README 预览图（按 `manifest.json` 版本号输出 `docs/images/courses-v<版本>.png` 与 `availability-v<版本>.png`，换版本后需同步上方图片链接与图注）：
 
 ```sh
 node scripts/render-previews.mjs

@@ -97,3 +97,21 @@ test('failed checks preserve the last valid result and recover',async()=>{
   data.offline=false;
   assert.ok(!(await f.api.check(true)).failed);
 });
+
+test('updater required list covers every worker and popup runtime script plus catalog data',()=>{
+  const updaterCs=path.join(__dirname,'../tools/windows-updater/Updater.cs');
+  if(!fs.existsSync(updaterCs))return; // Stripped release packages do not include updater source.
+  const cs=fs.readFileSync(updaterCs,'utf8');
+  const start=cs.indexOf('foreach(string path in new[]{');
+  assert.ok(start>=0,'required file list missing in Updater.cs');
+  const block=cs.slice(start,cs.indexOf('}',start));
+  const worker=fs.readFileSync(path.join(__dirname,'../src/worker.js'),'utf8');
+  const importList=(worker.match(/importScripts\(([^)]*)\)/)||[])[1]||'';
+  const required=[...importList.matchAll(/'([^']+)'/g)].map(m=>'src/'+m[1]);
+  const popupHtml=fs.readFileSync(path.join(__dirname,'../src/popup/popup.html'),'utf8');
+  for(const m of popupHtml.matchAll(/<script src="([^"]+)"/g)) {
+    required.push(path.posix.normalize(path.posix.join('src/popup',m[1])));
+  }
+  required.push('src/catalog.json');
+  for(const rel of new Set(required)) assert.ok(block.includes('"'+rel+'"'),'Updater.cs required list missing '+rel);
+});

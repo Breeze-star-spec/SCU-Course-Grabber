@@ -19,10 +19,10 @@
 
 ## 编译和测试
 
-在 Windows 上双击本目录的 `build.cmd` 即可用系统 .NET Framework 编译器构建。运行 `build.cmd test` 还会生成测试程序。测试只应指向临时解压的 v1.5.7 副本，测试会修改该副本。
+在 Windows 上双击本目录的 `build.cmd` 即可用系统 .NET Framework 编译器构建。运行 `build.cmd test` 还会生成测试程序。测试会修改传入的插件目录，请只指向临时解压的旧版插件副本（版本须低于被测完整包）。
 
 ```bat
-Updater.Tests.exe "v1.5.7 临时目录" "v1.5.8 完整包.zip" "v1.5.8 发布信息.json"
+Updater.Tests.exe "旧版插件临时解压目录" "新版完整包.zip" "新版发布信息.json"
 ```
 
-发布信息使用 GitHub REST API 的 Release 对象。可传入第四个参数，指向另一个独立的 v1.5.7 临时副本，以测试真实联网更新。
+发布信息使用 GitHub REST API 的对应版本 Release 对象（脚本从其中读取目标 tag 与 `-Full.zip` 附件名）。测试覆盖摘要校验、路径穿越、预发布过滤、缺少新运行模块（如 `src/catalog.json`、`src/independent.js`、`src/popup/library.js`）拒绝更新、文件锁定时自动回滚与备份。可传入第四个参数，指向另一个独立旧版临时副本，以测试真实联网更新。
