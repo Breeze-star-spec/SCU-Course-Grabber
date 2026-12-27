@@ -1,4 +1,4 @@
-// Read-only course availability. No dependency on a tab, page scripts, or enrollment code.
+// Course-list queries do not depend on a tab. Only a confirmed auto task can open a submission page.
 const independent = (() => {
   const home = 'https://zhjw.scu.edu.cn/';
   const endpoint = home + 'student/courseSelect/freeCourse/courseList';
@@ -28,7 +28,8 @@ const independent = (() => {
       const title = (typeof name==='string' ? name.trim().slice(0,80) : '') || prev?.name || '';
       if (prev && priority < prev.priority) { prev.name = title; return; }
       if (prev && priority === prev.priority && prev.seats !== count) count = null;
-      found.set(key, {key, name:title, seats:count, priority});
+      const ambiguous=prev?.ambiguous || (prev && priority===1 && prev.priority===1);
+      found.set(key, {key, name:title, seats:count, priority,ambiguous});
     }
     // Process only known course-list fields, never unrelated numbers such as capacity.
     function visit(node, depth = 0) {
@@ -70,7 +71,7 @@ const independent = (() => {
     }
     visit(json);
     if (!recognized) throw new Halt(invalid);
-    return [...found.values()].map(({key,name,seats})=>({key,name,seats}));
+    return [...found.values()].map(({key,name,seats,ambiguous})=>({key,name,seats,...(ambiguous?{ambiguous:true}:{})}));
   }
   async function lookup(code, abort) {
     if (typeof code!=='string' || !codeRE.test(code)) throw Error('请输入单个课程号，例如 104294020。');
@@ -105,7 +106,7 @@ const independent = (() => {
   }
 
   function create(m) {
-    if (m.auto || m.signatures) throw Error('独立查询仅支持余量提醒。');
+    if (m.signatures || (m.auto && (m.auto!==true || !m.ticket))) throw Error('请先核对独立选课清单。');
     const ids = [...new Set(m.ids)];
     return {independent:true, state:'watch', token:crypto.randomUUID(), ids, period:m.period,
       counts:ids.map(()=>null), labels:ids.map(()=>'待查询'), available:{}, cursor:0,
@@ -114,8 +115,11 @@ const independent = (() => {
   async function run(s) {
     const controller = new AbortController();
     active = controller;
-    const codes = [...new Set(s.ids.map(id=>id.split('_')[0]))];
-    const startAt = s.cursor;
+    const pending=id=>!s.autoMode || independentAuto.pending(s,id);
+    const codes = [...new Set(s.ids.filter(pending).map(id=>id.split('_')[0]))];
+    const startAt = s.cursor%codes.length;
+    const candidates=new Set();
+    let confirmed;
     let attempts=0, failures=0;
     const hits=[];
     let fatal;
@@ -134,14 +138,37 @@ const independent = (() => {
         }
         attempts++;
         for(const [index,id] of s.ids.entries()) {
-          if(!id.startsWith(code+'_')) continue;
+          if(!id.startsWith(code+'_') || !pending(id)) continue;
           const match = rows?.find(r=>r.key===id);
           const value = match?.seats ?? null;
           s.counts[index]=value;
           s.labels[index]=!rows?'查询失败':!match?'未匹配':value===null?'未确认':'';
           if (value===null) continue;
+          if (s.autoMode) {
+            if(match.name!==s.names[id] || match.ambiguous) { fatal=id+' 的课名或班级信息变化，请重新核对。'; break; }
+            if(value>0) candidates.add(id);
+            continue;
+          }
           if (value>0 && !s.available[id]) hits.push(id+' 余 '+value+' 人');
           s.available[id]=value>0;
+        }
+        if(fatal) break;
+      }
+      if(s.autoMode && !fatal && candidates.size && !controller.signal.aborted) {
+        const id=s.ids.find(key=>candidates.has(key));
+        const result=await independentAuto.attempt(s,id,controller.signal);
+        if(result.error) fatal=result.error;
+        if(result.full) s.counts[s.ids.indexOf(id)]=0;
+        if(result.confirmed) {
+          confirmed=id;
+          s.doneIds.push(id);
+          for(const key of s.ids) {
+            if(key!==id && key.split('_')[0]===id.split('_')[0] && pending(key)) s.dedupedIds.push(key);
+            if(!pending(key)) {
+              s.counts[s.ids.indexOf(key)]=null;
+              s.labels[s.ids.indexOf(key)]='';
+            }
+          }
         }
       }
       await serial(async()=>{
@@ -157,12 +184,22 @@ const independent = (() => {
           s.labels=s.ids.map(()=>'已暂停');
           return pause(s,'error',(hits.length?hits.join('，')+'。':'')+fatal);
         }
+        if(confirmed && (s.stopOnFirst || !s.ids.some(pending)))
+          return pause(s,'hit',confirmed+' 已在已选记录中确认。已停止监看，请核对个人课表。');
         const positive=s.counts.filter(n=>n>0).length;
         const unknown=s.labels.filter(Boolean).length;
         const rotation=codes.length>attempts?' · 本轮查 '+attempts+'/'+codes.length+' 门':'';
         s.state='watch';
         s.message='独立查询 · '+(positive?positive+' 个班有余量':'持续监看中')+
           (unknown?' · '+unknown+' 个班待核对':'')+rotation;
+        if(s.autoMode) {
+          s.message=(confirmed?confirmed+' 已确认选上 · ':'')+'独立自动选课 · 剩余 '+s.ids.filter(pending).length+' 个班'+
+            (unknown?' · '+unknown+' 个班待核对':'')+rotation;
+          if(confirmed) {
+            try { await notify('已确认选上 · 其他班仍在监看',confirmed+' 已在已选记录中确认，请核对个人课表。'); }
+            catch { s.message+=' · 请检查通知权限'; }
+          }
+        }
         if (hits.length) {
           try {
             await notify('教学班有余量 · 点击打开教务系统',hits.slice(0,3).join('，')+

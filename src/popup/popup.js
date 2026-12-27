@@ -8,7 +8,7 @@ function setMode(enabled) {
   $('independentMode').setAttribute('aria-pressed',String(direct));
   $('auto').checked=false;
   $('directPanel').hidden=$('directHelp').hidden=!direct;
-  $('autoRow').hidden=$('scan').hidden=direct;
+  $('scan').hidden=direct;
   $('ids').rows=direct?3:2;
 }
 function switchMode(enabled) {
@@ -54,11 +54,13 @@ function reset() {
   approval=null;
   $('preview').textContent='';
   $('warning').hidden=!$('auto').checked;
-  $('autoOpts').hidden=!$('auto').checked;
+  $('autoOpts').hidden=direct || !$('auto').checked;
   $('stopFirstWrap').hidden=!$('auto').checked;
-  $('dedupWrap').hidden=!$('auto').checked;
+  $('dedupWrap').hidden=direct || !$('auto').checked;
+  $('directWarning').hidden=!direct;
+  $('pageWarning').hidden=direct;
   $('start').classList.remove('armed');
-  $('start').textContent=direct?'开始独立监看':$('auto').checked?'核对自动选课信息':'开始监看';
+  $('start').textContent=direct?($('auto').checked?'核对独立选课清单':'开始独立监看'):$('auto').checked?'核对自动选课信息':'开始监看';
 }
 $('auto').onchange=()=>{note('');reset();};
 $('autoMax').onchange=()=>{note('');reset();chrome.storage.local.set({autoMax:$('autoMax').value});};
@@ -128,12 +130,12 @@ async function scan() {
 }
 function display(s={state:'idle'}) {
   running=['watch','busy'].includes(s.state);
-  $('phase').textContent=({attempt:'待核实',watch:'监看中',busy:'查询中',hit:'有余量',error:'已暂停',idle:'未开始'})[s.state];
+  $('phase').textContent=({attempt:'待核实',watch:'监看中',busy:'查询中',hit:s.independent && s.autoMode?'已选上':'有余量',error:'已暂停',idle:'未开始'})[s.state];
   $('status').hidden=s.state==='idle';
   $('setup').hidden=s.state!=='idle';
   $('focus').textContent=s.independent?'打开教务系统':'返回教务页';
   $('stop').textContent=running?'停止监看':'重新设置';
-  $('message').textContent=(running && (s.autoMode||s.approval)?'自动蹲抢已开启 · ':'')+(s.message||'');
+  $('message').textContent=(running && !s.independent && (s.autoMode||s.approval)?'自动蹲抢已开启 · ':'')+(s.message||'');
   const time=t=>new Date(t).toLocaleTimeString('zh-CN',{hour12:false});
   $('stats').textContent=[s.period?'每 '+(s.period<1?s.period*60+' 秒':s.period+' 分钟'):'','已查 '+(s.round||0)+' 次',s.checked?'上次 '+time(s.checked):'',s.next?'下次约 '+time(s.next):''].filter(Boolean).join(' · ');
   $('counts').replaceChildren();
@@ -141,7 +143,7 @@ function display(s={state:'idle'}) {
     const line=document.createElement('div'),v=s.counts?.[i];
     const done=(s.doneIds||[]).includes(id), dedup=(s.dedupedIds||[]).includes(id),
           verifying=!!(s.verifying && s.verifying[id]), manual=(s.manualOnlyIds||[]).includes(id);
-    line.textContent=id+'　'+(s.independent?(s.labels?.[i] || (v==null?'待查询':'余 '+v+' 人')):done?'已确认选上':verifying?'提交后核实中':dedup?'同课备选已划掉':manual?'转手动提醒':s.state==='error'?'待核对':v==null?(s.autoMode?'待抢/未显示':'未确认'):'余 '+v+' 人');
+    line.textContent=id+'　'+(s.independent?(done?'已确认选上':dedup?'同课备选已划掉':s.inFlight===id?'提交待核实':s.labels?.[i] || (v==null?'待查询':'余 '+v+' 人')):done?'已确认选上':verifying?'提交后核实中':dedup?'同课备选已划掉':manual?'转手动提醒':s.state==='error'?'待核对':v==null?(s.autoMode?'待抢/未显示':'未确认'):'余 '+v+' 人');
     if(done) line.style.color='#006959';
     else if(manual) line.style.color='#a34510';
     else if(verifying) line.style.color='#036958';
@@ -161,10 +163,28 @@ $('start').onclick=async()=>{
     note('');
     $('start').disabled=true;
     try {
-      const options={independent:true,ids:ids(),period:Number($('period').value)};
+      const options={independent:true,ids:ids(),period:Number($('period').value),auto:$('auto').checked,stopOnFirst:$('stopOnFirst').checked};
+      const revision=scanId;
+      const unchanged=()=>direct && revision===scanId && options.auto===$('auto').checked &&
+        ids().join()===options.ids.join() && Number($('period').value)===options.period &&
+        options.stopOnFirst===$('stopOnFirst').checked;
+      if(options.auto && !approval) {
+        note('正在核对选课入口和课程信息，请保持弹窗打开…');
+        const preview=await request('preview',options);
+        note('');
+        if(!unchanged() || !preview.ticket) return;
+        approval={ticket:preview.ticket};
+        $('preview').textContent=preview.summary;
+        $('start').classList.add('armed');
+        $('start').textContent='确认并启动独立自动选课（'+options.ids.length+' 个班）';
+        $('preview').scrollIntoView({block:'nearest'});
+        return;
+      }
       await chrome.storage.local.set({draft:$('ids').value,period:$('period').value});
-      await request('start',options);
-    } catch(e) { note(e.message); }
+      if(!unchanged() || (options.auto && !approval?.ticket)) return;
+      await request('start',{...options,ticket:approval?.ticket});
+      reset();
+    } catch(e) { reset();note(e.message); }
     finally { $('start').disabled=false; }
     return;
   }

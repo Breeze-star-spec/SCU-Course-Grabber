@@ -1,4 +1,4 @@
-importScripts('page.js','updates.js','independent.js');
+importScripts('page.js','updates.js','independent.js','independentAuto.js');
 // Injected into MAIN world on id.scu.edu.cn (only when auto-login runs there).
 // Reports ONLY status/code/error_description of rest_token; never forwards tokens or passwords.
 function installRestTokenHook() {
@@ -291,6 +291,7 @@ async function start(m) {
     !m.ids.every(id=>/^[A-Z0-9-]{3,24}_[A-Z0-9-]{1,10}$/.test(id))) throw Error('请检查课程号和课序号，每次最多 20 个班。');
   if(m.independent===true) {
     const task=independent.create(m);
+    if(m.auto===true) await independentAuto.authorize(m,task);
     await chrome.notifications.clear(notice);
     await chrome.alarms.create(alarm,{periodInMinutes:task.period});
     await save(task);
@@ -321,7 +322,7 @@ async function start(m) {
 async function check() {
   const s=await serial(async()=>{
     const task=await get();
-    if(task.state==='busy' && Date.now()-task.started>40000) return pause(task,'error','上次查询未完成，请检查教务页面。');
+    if(task.state==='busy' && Date.now()-task.started>(task.independent && task.autoMode?65000:40000)) return pause(task,'error','上次查询未完成，请检查教务页面。');
     if(task.state!=='watch'||task.next>Date.now()+500) return;
     task.state='busy';task.started=Date.now();task.next=task.started+task.period*60000;
     task.message='正在等待新余量…';
@@ -446,6 +447,15 @@ chrome.tabs.onRemoved.addListener(id=>serial(async()=>{
 async function focus() {
   const s=await get();
   if(s.independent) {
+    if(s.reviewTab) {
+      try {
+        const review=await chrome.tabs.get(s.reviewTab);
+        if(review.url?.startsWith(independent.home)) {
+          await chrome.tabs.update(review.id,{active:true});
+          return chrome.windows.update(review.windowId,{focused:true});
+        }
+      } catch {}
+    }
     const pages=await chrome.tabs.query({url:'https://zhjw.scu.edu.cn/*'});
     if(!pages.length) return chrome.tabs.create({url:independent.home});
     const target=await chrome.tabs.update(pages[0].id,{active:true});
@@ -481,7 +491,8 @@ chrome.runtime.onMessage.addListener((m,sender,send)=>{
       case 'checkUpdates': return updates.check(true);
       case 'lookup': return independent.lookup(m.code);
       case 'scan': return inspect(m.tabId);
-      case 'preview': return m.auto===true ? previewAuto(m) : enrollment(m,'preview');
+      case 'preview': if(m.independent===true && m.auto===true) return independentAuto.preview(m);
+        return m.auto===true ? previewAuto(m) : enrollment(m,'preview');
       case 'start': await serial(()=>start(m)); check();return true;
       case 'stop': return serial(async()=>{
         independent.stop();

@@ -9,17 +9,19 @@ const response=(body,status=200)=>({ok:status===200,status,text:async()=>typeof 
 const row=(kch,kxh,bkskyl)=>({kch,kxh,bkskyl,kcm:'测试课'});
 function fixture(reply) {
   const requests=[],notices=[],opened=[],alarms=new Map(),listeners=[];
-  let watch,removed;
+  let watch,removed,directPreview;
   const chrome={
     runtime:{id:'test',getURL:p=>'chrome-extension://test/'+p,onMessage:{addListener:f=>listeners.push(f)}},
-    storage:{session:{get:async()=>({watch:structuredClone(watch)}),set:async d=>{watch=structuredClone(d.watch);}}},
+    storage:{session:{get:async()=>({watch:structuredClone(watch),directPreview:structuredClone(directPreview)}),
+      remove:async()=>{directPreview=undefined;},
+      set:async d=>{if(d.watch) watch=structuredClone(d.watch); if(d.directPreview) directPreview=structuredClone(d.directPreview);}}},
     alarms:{create:async(k,x)=>alarms.set(k,x),clear:async k=>alarms.delete(k),onAlarm:{addListener(){}}},
     notifications:{clear:async()=>{},create:async(id,opts)=>notices.push({id,...opts}),onClicked:{addListener(){}}},
     tabs:{onRemoved:{addListener:f=>{removed=f;}},query:async()=>[],create:async t=>opened.push(t.url)},
     action:{setBadgeText:async()=>{},setBadgeBackgroundColor:async()=>{}}
   };
   const env=vm.createContext({chrome,AbortController,URLSearchParams,URL,crypto:require('node:crypto'),clearTimeout,
-    setTimeout:(fn,ms)=>ms===1000?setImmediate(fn):setTimeout(fn,ms),
+    setTimeout:(fn,ms)=>[1000,1800].includes(ms)?setImmediate(fn):setTimeout(fn,ms),
     fetch:async(url,opts)=>{
       const code=opts.body.get('kch');
       requests.push({url,opts,code});
@@ -31,7 +33,7 @@ function fixture(reply) {
   });
   vm.runInContext(read('worker.js'),env);
   const run=expr=>vm.runInContext(expr,env);
-  return {requests,notices,opened,alarms,get watch(){return watch;},
+  return {chrome,requests,notices,opened,alarms,preview:ids=>run("independentAuto").preview({tabId:12,period:1,ids}),get watch(){return watch;},
     start:(ids,extra={})=>env.start({tabId:12,ids,period:1,independent:true,...extra}),
     lookup:code=>run('independent').lookup(code),remove:id=>removed(id),focus:env.focus,
     tick:()=>{watch.next=0;return env.check();},
@@ -123,10 +125,91 @@ test('stop aborts the request without a stale save or notification',async()=>{
   assert.equal(f.requests.length,1);
   assert.equal(f.notices.length,0);
 });
-test('independent mode rejects enrollment and invalid inputs',async()=>{
+test('independent mode rejects unconfirmed enrollment and invalid inputs',async()=>{
   const f=fixture(()=>{throw Error('Unexpected network');});
-  await assert.rejects(f.start(['A100_01'],{auto:true}),/仅支持/);
+  await assert.rejects(f.start(['A100_01'],{auto:true}),/核对/);
   await assert.rejects(f.start(['???']),/课程号/);
   await assert.rejects(f.start(Array(21).fill('A100_01')),/20/);
   assert.equal(f.requests.length,0);
+});
+
+function automatic(opts={}) {
+  const f=fixture(code=>response({rows:[row(code,'01',1),row(code,'02',2)]}));
+  const path='/student/courseSelect/freeCourse/index',url='https://zhjw.scu.edu.cn'+path;
+  const calls=[],submitted=[],closed=[];
+  f.chrome.tabs.create=async data=>{
+    assert.equal(data.active,false);assert.equal(data.url,url);return {id:87};
+  };
+  f.chrome.tabs.get=async id=>({id,status:'complete',url,active:opts.active||false});
+  f.chrome.tabs.remove=async id=>closed.push(id);
+  f.chrome.scripting={executeScript:async({target,args})=>{
+    const [mode,ids]=args||[],id=ids?.[0];
+    const result=value=>[{documentId:'d',result:value}];
+    calls.push(mode);
+    if(!mode) return result(url);
+    if(mode==='discover') return result({path:opts.path||path,button:'query'});
+    assert.equal(target.tabId,87);
+    if(mode==='verify') return result({ok:true,enrolled:{[id]:opts.already||(!opts.unconfirmed && submitted.includes(id))},
+      otherSection:{[id]:opts.other}});
+    if(mode==='directQuery'){
+      if(opts.before) await opts.before(f);
+      if(opts.block) return result({error:'需要验证码'});
+      return result(opts.full?{full:true}:{signature:'one'});
+    }
+    if(mode==='directSubmit'){
+      assert.equal(args[4].signature,'one');assert.equal(args[4].name,'测试课');
+      submitted.push(id);return result({attempted:true});
+    }
+    throw Error(mode);
+  }};
+  const arm=async ids=>{
+    const {ticket}=await f.preview(ids);
+    await f.start(ids,{auto:true,ticket});
+    await f.remove(12);
+  };
+  return Object.assign(f,{arm,calls,submitted,closed});
+}
+test('auto preview binds the ordered list, interval and single-use authorization',async()=>{
+  const f=automatic(), ids=['A100_01','A100_02'];
+  const {ticket}=await f.preview(ids);
+  await assert.rejects(f.start([...ids].reverse(),{auto:true,ticket}),/核对/);
+  await assert.rejects(f.start(ids,{auto:true,ticket,period:2}),/核对/);
+  await f.start(ids,{auto:true,ticket});
+  await f.stop();
+  await assert.rejects(f.start(ids,{auto:true,ticket}),/核对/);
+  await assert.rejects(automatic({path:'/student/courseSelect/freeCourse/delete'}).preview(ids),/查询页/);
+  assert.equal(f.submitted.length,0);
+});
+test('independent auto works after original tab closes, one click per round, confirmed section dedup',async()=>{
+  const f=automatic();
+  await f.arm(['A100_02','A100_01','B200_01']);
+  await f.tick();
+  assert.deepEqual(f.submitted,['A100_02']);
+  assert.deepEqual(f.watch.doneIds,['A100_02']);
+  assert.deepEqual(f.watch.dedupedIds,['A100_01']);
+  assert.equal(f.watch.state,'watch');
+  await f.tick();
+  assert.deepEqual(f.submitted,['A100_02','B200_01']);
+  assert.equal(f.watch.state,'hit');
+  assert.deepEqual(f.closed,[87,87]);
+  assert.equal(f.alarms.has('check'),false);
+});
+test('unknown outcome pauses without repeating or removing alternatives',async()=>{
+  const f=automatic({unconfirmed:true});
+  await f.arm(['A100_01','A100_02']);
+  await f.tick();await f.tick();
+  assert.deepEqual(f.submitted,['A100_01']);
+  assert.deepEqual(f.watch.dedupedIds,[]);
+  assert.equal(f.watch.state,'error');
+  assert.equal(f.watch.reviewTab,87);
+  assert.equal(f.closed.length,0);
+});
+test('challenge, existing record, active page, occupied seat and Stop never submit',async()=>{
+  for(const [opts,state] of [[{block:true},'error'],[{other:true},'error'],[{active:true},'error'],
+    [{already:true},'hit'],[{full:true},'watch'],[{before:f=>f.stop()},'idle']]) {
+    const f=automatic(opts);
+    await f.arm(['A100_01']);await f.tick();
+    assert.equal(f.watch.state,state);
+    assert.deepEqual(f.submitted,[]);
+  }
 });

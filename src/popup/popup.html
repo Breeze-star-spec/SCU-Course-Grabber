@@ -47,12 +47,12 @@
   </section>
   <section class="params">
    <div class="row line"><label for="period"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>查询间隔</label><select id="period"><option value="0.5" selected>30 秒</option><option value="0.75">45 秒</option><option value="1">1 分钟</option><option value="2">2 分钟</option><option value="3">3 分钟</option><option value="5">5 分钟</option><option value="10">10 分钟</option></select></div>
-   <small id="directHelp" hidden>独立查询只提醒。每轮最多查 5 门，超过时分批轮询。</small>
+   <small id="directHelp" hidden>默认仅提醒，每轮最多查 5 门。自动选课需从教务选课查询页启动。</small>
    <label id="autoRow" class="row line switchRow" for="auto"><span><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h5l3-8 4 16 2-8h4"/></svg>自动选课</span><span class="end"><small id="mode">仅提醒</small><input id="auto" type="checkbox" role="switch"></span></label>
    <div id="advanced"><div class="row space" id="autoOpts" hidden><label for="autoMax">每轮最多提交</label><select id="autoMax"><option value="1">1 个（最稳）</option><option value="2">2 个</option><option value="3" selected>3 个</option><option value="5">5 个</option></select></div>
 <label class="auto" id="dedupWrap" hidden><input id="dedupCourse" type="checkbox" checked> 确认选上后移除同一门课的其他备选班</label>
 <label class="auto" id="stopFirstWrap" hidden><input id="stopOnFirst" type="checkbox"> 提交一个班后暂停全部监看</label>
-<div hidden id="warning">最多选择 10 个班。请核对提交范围，最终结果以个人课表为准。<strong id="preview"></strong></div>
+<div hidden id="warning"><span id="pageWarning">最多选择 10 个班。请核对提交范围，最终结果以个人课表为准。</span><span id="directWarning" hidden>从 HTTPS 教务选课查询页启动，无需先查目标课。最多 10 个班，按清单顺序每轮最多提交 1 个。选上后跳过同课备选。不要切换账号或操作后台页，遇验证请手动处理。请核对课表。</span><strong id="preview"></strong></div>
 </div>
   </section>
  </div>

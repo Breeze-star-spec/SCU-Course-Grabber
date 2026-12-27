@@ -1,12 +1,12 @@
 <h1 align="center">SCU Course Grabber</h1>
 
 <p align="center">
-  四川大学本科选课助手。按课程号跨页面监看多个教学班，发现空位时发送桌面通知。<br>
+  四川大学本科选课助手。按课程号跨页面监看多个教学班，发现空位时发送桌面通知，或按已确认的清单自动选课。<br>
   <sub>桌面版 Chrome / Edge 116+　·　最多关注 20 个教学班 / 持续蹲抢 10 个　·　支持离线演示</sub>
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.9/SCU-Course-Grabber-v1.5.9-Full.zip">📦 下载 v1.5.9 完整版（ZIP）</a></strong>
+  <strong><a href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.10/SCU-Course-Grabber-v1.5.10-Full.zip">📦 下载 v1.5.10 完整版（ZIP）</a></strong>
   　·　<a href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.8/SCU-Course-Grabber-Updater.exe">Windows 更新器</a>
   　·　<a href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/latest">最新发布</a>
   　·　<a href="#安装与更新">安装与更新</a>
@@ -22,7 +22,7 @@
 
 ## 安装与更新
 
-1. **[下载完整包](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.9/SCU-Course-Grabber-v1.5.9-Full.zip)**，完整解压到准备长期保留的文件夹（解压后直接能看到 `manifest.json`，无需再进一层子文件夹）。后续版本请到[最新发布](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/latest)下载名称以 `-Full.zip` 结尾的附件。
+1. **[下载完整包](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.10/SCU-Course-Grabber-v1.5.10-Full.zip)**，完整解压到准备长期保留的文件夹（解压后直接能看到 `manifest.json`，无需再进一层子文件夹）。后续版本请到[最新发布](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/latest)下载名称以 `-Full.zip` 结尾的附件。
 2. **打开扩展管理页**。在 Chrome 地址栏输入 `chrome://extensions`，或在 Edge 输入 `edge://extensions`。
 3. **开启开发者模式**，点击「加载已解压的扩展程序」，选中直接包含 `manifest.json` 的文件夹。安装后请保留该目录。
 4. **固定插件图标**，在「设置」里点「测试通知」。想先熟悉界面，可以打开「离线演示」，无需登录教务系统。
@@ -39,7 +39,15 @@
 
 ## 第一次监看
 
-### 独立查询 · 多门课同时提醒
+### 独立查询 · 自动选课（可选）
+
+1. 登录后打开 HTTPS 教务选课查询页，确保有课程号输入框和唯一的查询按钮。无需先查目标课程。点插件 →「独立查询」，逐门勾选或按优先级粘贴编号。
+2. 开启「自动选课」，最多 10 个教学班。点「核对独立选课清单」，保持弹窗打开，核对课名、课程号和课序号后在两分钟内再次点击确认。可勾选提交一个班后暂停。启动后可关闭原页，保持浏览器运行和登录有效，不要切换账号。
+3. 每轮最多在本轮有余量的班里按清单顺序选 1 个。插件在后台另开学校页面，核对已选记录，自动填写课程号、查询并检查教学班、课名和最新余量，再操作学校选课按钮。请勿切换到后台页或改动表单。
+4. 已选记录确认后跳过同课其他备选班，继续监看其他课程。名额已满则继续等待。遇到验证、页面不兼容、同课已有其他选课记录或提交结果不明时暂停，不重复提交。请先核对个人课表，再决定是否重新启动。点击停止无法撤销已经发出的提交。
+5. 需要学校选课表单能通过 HTTPS 路径单独打开，且查询结果含明确课名、余量及唯一选课控件。若页面依赖原窗口、额外参数或手动确认，请使用「仅提醒」或「当前页面」。
+
+### 独立查询 · 多门课同时提醒（默认）
 
 1. 在同一浏览器和用户配置中登录川大教务系统。打开插件，选择「独立查询」。
 2. 输入一个课程号，点「查班级」并勾选目标。再换一个课程号查询，先前的选择会保留。也可以在下方直接粘贴多个编号，例如以下虚构班级。
@@ -103,7 +111,7 @@
 
 版本检查只向 GitHub 的公开 Releases API 请求发布信息，不携带 Cookie、账号、验证码或选课数据。版本信息和上次提醒记录保存在本机。
 
-独立查询通过浏览器已有的教务登录会话，仅向 `https://zhjw.scu.edu.cn` 发送课程号和必要的查询参数。不会读取或保存 Cookie 值，不调用验证码识别、自动登录或选课提交。
+独立查询使用浏览器现有登录会话，不读取或保存 Cookie 值。默认只查余量。开启自动选课并确认清单后，插件还会在学校后台标签页中操作选课表单、核对已选记录。独立自动选课不会自动确认验证码弹窗。
 
 本地 OCR 默认开启，可在设置中关闭。请核对识别结果。扩展的站点权限限于教务和统一身份认证域名。
 
