@@ -1,0 +1,67 @@
+{
+  "manifest_version": 3,
+  "name": "川大蹲课助手",
+  "description": "川大选课辅助工具：余量提醒、持续多课蹲抢、本地 OCR 验证码识别与可选自动登录。",
+  "version": "1.5.6",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "alarms",
+    "notifications",
+    "storage"
+  ],
+  "host_permissions": [
+    "*://zhjw.scu.edu.cn/*",
+    "*://id.scu.edu.cn/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "川大蹲课助手",
+    "default_icon": {
+      "16": "16.png",
+      "32": "32.png",
+      "48": "48.png",
+      "128": "128.png"
+    }
+  },
+  "icons": {
+    "16": "16.png",
+    "32": "32.png",
+    "48": "48.png",
+    "128": "128.png"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://zhjw.scu.edu.cn/*"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle",
+      "js": [
+        "ocr/model-assets.js",
+        "ocr/zhjw-engine.js",
+        "ocr/centroid-engine.js",
+        "ocr/content.js",
+        "ocr/autologin.js"
+      ]
+    },
+    {
+      "matches": [
+        "*://id.scu.edu.cn/*"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle",
+      "js": [
+        "ocr/model-assets.js",
+        "ocr/zhjw-engine.js",
+        "ocr/centroid-engine.js",
+        "ocr/content.js",
+        "ocr/autologin.js"
+      ]
+    }
+  ]
+}

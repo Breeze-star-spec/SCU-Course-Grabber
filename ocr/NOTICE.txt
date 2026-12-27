@@ -1,0 +1,28 @@
+第三方模型与算法署名声明 (Third-Party Notices)
+=====================================================
+
+本扩展 ocr/ 目录包含从四川大学 Brotherhood of SCU 生态开源项目移植的验证码识别引擎与模型权重。
+所有识别均在浏览器本地完成，不上传图片、账号或任何页面数据。
+
+1. 教务系统（zhjw）验证码 CNN 模型与推理引擎
+-----------------------------------------------------
+- 来源项目: zhjw-captcha-ocr（npm 包名 @scu-plus/zhjw-captcha-ocr，版本 1.3.0）
+- 仓库地址: https://github.com/meteor-liu-xinyu/zhjw-captcha-ocr
+- 作者/版权归属: meteor-liu-xinyu 及其贡献者
+- 许可证: MIT License（依据上游 package.json 与 README 的 MIT 许可声明；上游仓库未附独立 LICENSE 文件，完整 MIT 许可文本见同目录 LICENSE-MIT.txt）
+- 模型训练仓库: https://github.com/meteor-liu-xinyu/scu-zhjw-ocr
+- 使用文件: ocr/zhjw-engine.js（由上游 TypeScript 源码修改移植为浏览器普通脚本）、
+  ocr/model-assets.js 中的 zhjwModelB64、ocr/assets/zhjw-model.scuocr（模型权重，未修改）
+- 修改说明: 将 ESM/TypeScript 模块改写为挂载于 globalThis.SCUOCR 的普通 JS 脚本，修复非对齐浮点读取，并封装 base64 模型加载接口。
+
+2. 统一身份认证（id.scu.edu.cn）质心模板匹配模型与算法
+-----------------------------------------------------
+- 来源项目: scu_ocr_lite_dart
+- 仓库地址: https://github.com/The-Brotherhood-of-SCU/scu_ocr_lite_dart
+- 版权归属: The-Brotherhood-of-SCU
+- 许可证: Apache License, Version 2.0（完整许可证文本见同目录 LICENSE-APACHE-2.0.txt）
+- 使用文件: ocr/centroid-engine.js（将上游 Dart 预处理与匹配算法修改移植为 JavaScript，并新增置信度门槛过滤）、
+  ocr/model-assets.js 中的 centroidModelB64、ocr/assets/model.scuocr（模型权重，未修改）
+
+说明：置信度拒识、自动换图重试次数限制、DOM 自动填写与选课页面联动逻辑为本扩展新增实现。
+未复制 scu-plus（GPL-3.0）插件源码。

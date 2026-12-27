@@ -1,0 +1,126 @@
+<h1 align="center">川大蹲课助手 · SCU Course Grabber</h1>
+
+<p align="center">
+  在四川大学本科教务系统监看余量、持续蹲抢教学班。内置本地 OCR 验证码识别与可选自动登录。<br>
+  <sub>桌面版 Chrome / Edge 116+　·　最多关注 20 个教学班 / 持续蹲抢 10 个　·　支持离线演示</sub>
+</p>
+
+<p align="center">
+  <strong><a href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.6/SCU-Course-Grabber-v1.5.6-Full.zip">📦 下载 v1.5.6 完整版（ZIP）</a></strong>
+  　·　<a href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/latest">最新发布</a>
+  　·　<a href="#安装与更新">安装与更新</a>
+  　·　<a href="#常见问题">常见问题</a>
+</p>
+
+<p align="center">
+  <a href="docs/images/courses.png"><img src="docs/images/courses.png" width="380" alt="课程监看弹窗，搜索「信号」并勾选两个教学班"></a>
+  <a href="docs/images/availability.png"><img src="docs/images/availability.png" width="380" alt="发现余量的弹窗，数字信号处理 03 班空出 3 个名额，监看已暂停"></a>
+</p>
+
+<p align="center"><sub>v1.5.6 锦绣红主题界面示意　·　课程筛选与余量提醒　·　班级与余量均为模拟数据，点击图片可放大</sub></p>
+
+## 安装与更新
+
+1. **[下载完整包](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.6/SCU-Course-Grabber-v1.5.6-Full.zip)**，完整解压到准备长期保留的文件夹（解压后直接能看到 `manifest.json`，无需再进一层子文件夹）。后续版本请到[最新发布](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/latest)下载名称以 `-Full.zip` 结尾的附件。
+2. **打开扩展管理页**。在 Chrome 地址栏输入 `chrome://extensions`，或在 Edge 输入 `edge://extensions`。
+3. **开启开发者模式**，点击「加载已解压的扩展程序」，选中直接包含 `manifest.json` 的文件夹。安装后请保留该目录。
+4. **固定「川大蹲课助手」**，在「设置」里点「测试通知」。想先熟悉界面，可以打开「离线演示」，无需登录教务系统。
+
+**从旧版升级**　先停止监看。将新文件解压到原目录并覆盖，在扩展管理页点「重新加载」，再刷新教务页。如果改用新目录，请先停用旧扩展。可在「设置」底部核对版本号。
+
+## 第一次监看
+
+1. 登录教务系统，在选课页手动查询一次，让目标教学班出现在结果中。扩展只监看当前查询范围。
+2. 打开弹窗，按课名、课程号或课序号搜索。试试输入 `信号 03`，列表会显示同时匹配两个关键词的班级。
+3. 勾选目标，点「只看已选」核对。也可以按 `课程号_课序号` 手填，例如 `201003020_03`。每行一个，保留前导零。切换筛选会保留原有选择和顺序。
+4. 保持「仅提醒」，选好查询间隔后点「开始监看」。请保持浏览器和选课标签页打开，避免电脑休眠或更改查询条件。
+5. 有余量时，监看会暂停。点击桌面通知或「返回教务页」，核对校区、上课时间和选课限制后手动选课。要继续关注其他班级，点「重新设置」。
+
+> [!IMPORTANT]
+> 「只看已选」显示的是在插件里勾选的监看目标。是否选课成功，请查看教务系统的已选记录和个人课表。请遵守学校选课规定。
+
+## 常见问题
+
+<details>
+<summary><strong>为什么找不到目标班级？</strong></summary>
+
+先清空搜索框并关闭「只看已选」，再检查教务页的查询条件。尽量让目标显示在第一页，回到弹窗点「重新识别」。若提示有手填班级未显示，请核对课程号、课序号和当前查询范围。
+
+</details>
+
+<details>
+<summary><strong>多久查询一次？为什么没收到通知？</strong></summary>
+
+基础选项为 1、2、3、5 或 10 分钟。Chromium 120 及以上版本还可选 30 秒或 45 秒。工具栏显示 `ON` 表示正在等待下一轮。
+
+先在「设置」里点「测试通知」，检查系统和浏览器的通知权限及勿扰模式。若测试正常，再确认登录是否有效、查询页是否仍然打开。重启浏览器后需要重新开始监看。遇到频率限制、登录过期或人机验证时，请暂停并回到教务页手动处理。
+
+</details>
+
+<details>
+<summary><strong>「仅提醒」和「自动选课」有什么区别？</strong></summary>
+
+默认的「仅提醒」最多关注 20 个教学班，发现余量时通知你，由你手动提交。可选的「自动选课」默认关闭，支持 1 至 10 个目标。提交后仍需核对选课记录。扩展无法判断所有资格限制、学分上限、时间冲突或教材费用。详见[使用说明](docs/使用说明.txt)。
+
+</details>
+
+## 隐私与权限
+
+> [!WARNING]
+> 自动登录默认关闭。开启后，扩展会在本机**明文保存账号和密码**。建议直接在学校网站手动登录，尤其是在共用电脑上。
+
+从 v1.5.5 起，关闭自动登录会清除扩展保存的账号、密码和登录尝试记录。如果设置页提示旧版仍有登录信息，点「清除密码」。这不会影响浏览器密码管理器。
+
+本地 OCR 默认开启，可在设置中关闭。请核对识别结果。扩展的站点权限限于教务和统一身份认证域名。
+
+<details>
+<summary>查看各项浏览器权限的用途</summary>
+
+| 权限 | 用途 |
+| --- | --- |
+| `activeTab`、`scripting` | 读取当前教务页的查询结果，与页面交互 |
+| `alarms` | 安排下一次查询 |
+| `notifications` | 发送余量提醒和状态通知 |
+| `storage` | 在本机保存监看目标、查询间隔、偏好以及可选的登录信息 |
+
+</details>
+
+## 开发与测试
+
+直接从源码加载时，选择包含 [manifest.json](manifest.json) 的仓库根目录，无需构建。发布用的 ZIP 包放在 [Releases](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases)。
+
+| 目录 | 内容 |
+| --- | --- |
+| [src/](src/) | 后台任务、教务页交互和共享样式 |
+| [src/popup/](src/popup/) | 扩展弹窗、课程筛选与设置 |
+| [src/demo/](src/demo/) | 离线演示页面和模拟数据 |
+| [icons/](icons/) | 川大主题扩展图标和通知图标（锦绣红与凤钟楼飞檐钟形原创矢量设计，源文件 `icon.svg`） |
+| [ocr/](ocr/) | 本地识别模块、模型和第三方许可 |
+| [docs/](docs/) | [使用说明](docs/使用说明.txt)和界面截图 |
+| [tests/](tests/) | 离线测试 |
+
+使用 Node.js 20 或更高版本，在仓库根目录运行以下命令。
+
+```sh
+node --test tests/popup.test.cjs
+```
+
+图标由矢量源生成，修改图标后可运行以下命令重新生成 16 / 32 / 48 / 128 px PNG（使用本机 Chrome 或 Edge 渲染，无需安装 npm 依赖）：
+
+```sh
+node scripts/render-icons.mjs
+```
+
+修改弹窗界面后，可运行以下命令使用真实 HTML/CSS 重新渲染上方两张 README 预览图：
+
+```sh
+node scripts/render-previews.mjs
+```
+
+5 项离线测试覆盖弹窗控件、课程筛选、关闭自动登录、旧版数据清理及清理失败时的提示。测试使用模拟数据，尚未用真实教务账号验证线上选课全流程。教务页面改版可能影响兼容性。
+
+## 参考与致谢
+
+课程标识格式与余量字段参考 [SCU_URP_CLASS_SELETOR](https://github.com/Exmeaning/SCU_URP_CLASS_SELETOR)。本项目独立实现。
+
+OCR 模型与算法参考 [zhjw-captcha-ocr](https://github.com/meteor-liu-xinyu/zhjw-captcha-ocr)（MIT）和 [scu_ocr_lite_dart](https://github.com/The-Brotherhood-of-SCU/scu_ocr_lite_dart)（Apache-2.0）。详见[第三方声明](ocr/NOTICE.txt)、[MIT 许可](ocr/LICENSE-MIT.txt)和 [Apache 2.0 许可](ocr/LICENSE-APACHE-2.0.txt)。
