@@ -1,0 +1,40 @@
+name: Render documentation screenshots
+on:
+  push:
+    branches: ['docs/ui-preview-155']
+    paths: ['.github/workflows/screenshots.yml', '.github/render.cjs']
+permissions:
+  contents: write
+jobs:
+  screenshots:
+    if: github.repository == 'Breeze-star-spec/SCU-Seat-Watch' && github.ref == 'refs/heads/docs/ui-preview-155'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Load the source at this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" > "$RUNNER_TEMP/source.tar.gz"
+          tar -xzf "$RUNNER_TEMP/source.tar.gz" --strip-components=1
+      - name: Render the two popup states offline
+        run: |
+          sudo apt-get -qq install -y fonts-noto-cjk || (sudo apt-get -qq update && sudo apt-get -qq install -y fonts-noto-cjk)
+          fc-match "Noto Sans CJK SC"
+          npm install --no-audit --no-fund --ignore-scripts --no-save playwright-core@1.55.0
+          node .github/render.cjs
+      - name: Save only the screenshots on the preview branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY/git"
+          base=$(gh api "$api/commits/$GITHUB_SHA" --jq .tree.sha)
+          for file in courses.png availability.png; do
+            base64 -w0 "$file" > "$RUNNER_TEMP/asset.b64"
+            blob=$(jq -n --rawfile content "$RUNNER_TEMP/asset.b64" '{encoding:"base64",content:$content}' | gh api -X POST "$api/blobs" --input - --jq .sha)
+            jq -nc --arg path "docs/images/$file" --arg sha "$blob" '{path:$path,mode:"100644",type:"blob",sha:$sha}' >> "$RUNNER_TEMP/assets.jsonl"
+          done
+          tree=$(jq -sc --arg base "$base" '{base_tree:$base,tree:.}' "$RUNNER_TEMP/assets.jsonl" | gh api -X POST "$api/trees" --input - --jq .sha)
+          commit=$(gh api -X POST "$api/commits" -f message="Capture the course filter and availability popup" -f tree="$tree" -f "parents[]=$GITHUB_SHA" --jq .sha)
+          gh api -X PATCH "$api/refs/heads/docs/ui-preview-155" -f sha="$commit" -F force=false --jq .object.sha
