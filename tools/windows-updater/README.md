@@ -1,6 +1,6 @@
 # SCU Course Grabber Windows 更新器
 
-[下载 SCU-Course-Grabber-Updater.exe](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.8/SCU-Course-Grabber-Updater.exe)
+[下载 SCU-Course-Grabber-Updater.exe](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.12/SCU-Course-Grabber-Updater.exe)
 
 适用于 Windows 10 / 11 和 .NET Framework 4.8，针对已经解压安装的 SCU Course Grabber。请使用独立的本地插件目录。更新器无需安装或管理员权限，不在后台常驻，不读取浏览器的账户、密码和课程设置。
 

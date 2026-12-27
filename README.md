@@ -6,23 +6,23 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.11/SCU-Course-Grabber-v1.5.11-Full.zip">📦 下载 v1.5.11 完整版（ZIP）</a></strong>
-  　·　<a href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.8/SCU-Course-Grabber-Updater.exe">Windows 更新器</a>
+  <strong><a href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.12/SCU-Course-Grabber-v1.5.12-Full.zip">📦 下载 v1.5.12 完整版（ZIP）</a></strong>
+  　·　<a href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.12/SCU-Course-Grabber-Updater.exe">Windows 更新器</a>
   　·　<a href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/latest">最新发布</a>
   　·　<a href="#安装与更新">安装与更新</a>
   　·　<a href="#常见问题">常见问题</a>
 </p>
 
 <p align="center">
-  <a href="docs/images/courses-v1.5.11.png"><img src="docs/images/courses-v1.5.11.png" width="380" alt="课程监看弹窗，搜索「信号」并勾选两个教学班"></a>
-  <a href="docs/images/availability-v1.5.11.png"><img src="docs/images/availability-v1.5.11.png" width="380" alt="发现余量的弹窗，数字信号处理 03 班空出 3 个名额，监看已暂停"></a>
+  <a href="docs/images/courses-v1.5.12.png"><img src="docs/images/courses-v1.5.12.png" width="380" alt="课程监看弹窗，搜索「信号」并勾选两个教学班"></a>
+  <a href="docs/images/availability-v1.5.12.png"><img src="docs/images/availability-v1.5.12.png" width="380" alt="发现余量的弹窗，数字信号处理 03 班空出 3 个名额，监看已暂停"></a>
 </p>
 
-<p align="center"><sub>v1.5.11 锦绣红界面与课程库标签示意　·　课程筛选与余量提醒　·　班级与余量均为模拟数据，点击图片可放大</sub></p>
+<p align="center"><sub>v1.5.12 锦绣红界面与课程库标签示意　·　课程筛选与余量提醒　·　班级与余量均为模拟数据，点击图片可放大</sub></p>
 
 ## 安装与更新
 
-1. **[下载完整包](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.11/SCU-Course-Grabber-v1.5.11-Full.zip)**，完整解压到准备长期保留的文件夹（解压后直接能看到 `manifest.json`，无需再进一层子文件夹）。后续版本请到[最新发布](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/latest)下载名称以 `-Full.zip` 结尾的附件。
+1. **[下载完整包](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.12/SCU-Course-Grabber-v1.5.12-Full.zip)**，完整解压到准备长期保留的文件夹（解压后直接能看到 `manifest.json`，无需再进一层子文件夹）。后续版本请到[最新发布](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/latest)下载名称以 `-Full.zip` 结尾的附件。
 2. **打开扩展管理页**。在 Chrome 地址栏输入 `chrome://extensions`，或在 Edge 输入 `edge://extensions`。
 3. **开启开发者模式**，点击「加载已解压的扩展程序」，选中直接包含 `manifest.json` 的文件夹。安装后请保留该目录。
 4. **固定插件图标**，在「设置」里点「测试通知」。想先熟悉界面，可以打开「离线演示」，无需登录教务系统。
@@ -31,7 +31,7 @@
 
 从 v1.5.8 起，扩展默认每天检查一次本仓库的最新正式版。有新版时，「设置」旁会出现「新」标记，同一版本最多推送一次桌面通知。点击通知可查看发布说明。也可以在「设置 → 版本更新」中手动检查，或关闭每天自动检查。
 
-**Windows 用户可以免解压更新。** [下载独立更新器](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.8/SCU-Course-Grabber-Updater.exe)，将它放到已安装扩展的 `manifest.json` 旁边。以后收到新版提醒，先停止监看，双击更新器。看到「文件更新完成」后，在浏览器扩展管理页点击「重新加载」，再刷新教务页。
+**Windows 用户可以免解压更新。** [下载独立更新器](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.12/SCU-Course-Grabber-Updater.exe)，将它放到已安装扩展的 `manifest.json` 旁边。以后收到新版提醒，先停止监看，双击更新器。看到「文件更新完成」后，在浏览器扩展管理页点击「重新加载」，再刷新教务页。
 
 更新器只在双击时运行。它检查本仓库最新正式版，核对完整包的 SHA-256，备份并替换运行文件。放在其他位置时，首次启动请选择已加载的 `manifest.json`。详见[更新器说明与源码](tools/windows-updater/)。此工具未做代码签名：浏览器下载时可能提示风险需点「保留」，Windows SmartScreen 提示「未知发布者」时可点「更多信息 → 仍要运行」。确认文件来自本仓库 Release 再操作；不想忽略系统提示可直接用下面的 ZIP 手动安装。
 

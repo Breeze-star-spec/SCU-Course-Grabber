@@ -99,7 +99,8 @@ static class Tests
         }
         Func<string,byte[]> never=url=>{ throw new Exception("Should not download"); };
         Updater.Update(root,Updater.Local(root),rel,never,Console.WriteLine);
-        rel.tag_name="v1.5.7";
+        var curVer=new Version(tag.Substring(1));
+        rel.tag_name="v"+curVer.Major+"."+curVer.Minor+"."+Math.Max(0,curVer.Build-1);
         Updater.Update(root,Updater.Local(root),rel,never,Console.WriteLine);
         Console.WriteLine("PASS upgrade, missing-module rejection, backup, identical version and downgrade prevention");
         if (args.Length>3) Console.WriteLine(Updater.Run(Path.GetFullPath(args[3]), Console.WriteLine));
