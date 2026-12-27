@@ -17,11 +17,13 @@
   <a href="docs/images/availability.png"><img src="docs/images/availability.png" width="380" alt="发现余量的弹窗，数字信号处理 03 班空出 3 个名额，监看已暂停"></a>
 </p>
 
-<p align="center"><sub>v1.5.5 弹窗截图　·　课程筛选与余量提醒　·　班级与余量均为模拟数据，点击图片可放大</sub></p>
+<p align="center"><sub>v1.5.6 锦绣红主题界面示意　·　课程筛选与余量提醒　·　班级与余量均为模拟数据，点击图片可放大</sub></p>
 
 ## 安装与更新
 
 1. **[下载完整包](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.5/SCU-Seat-Watch-v1.5.5-Full.zip)**，解压到准备长期保留的文件夹。后续版本请到[最新发布](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/latest)下载名称以 `-Full.zip` 结尾的附件。
+
+   > 说明：GitHub 上现有的 v1.5.5 预打包附件仍是旧名称「川大余课提醒」与旧配色界面；「川大蹲课助手」v1.5.6 锦绣红新界面与图标请从最新 `main` 源码目录直接加载（或下载 v1.5.6 完整包）。
 2. **打开扩展管理页**。在 Chrome 地址栏输入 `chrome://extensions`，或在 Edge 输入 `edge://extensions`。
 3. **开启开发者模式**，点击「加载已解压的扩展程序」，选中直接包含 `manifest.json` 的文件夹。安装后请保留该目录。
 4. **固定「川大蹲课助手」**，在「设置」里点「测试通知」。想先熟悉界面，可以打开「离线演示」，无需登录教务系统。
@@ -109,6 +111,12 @@ node --test tests/popup.test.cjs
 
 ```sh
 node scripts/render-icons.mjs
+```
+
+修改弹窗界面后，可运行以下命令使用真实 HTML/CSS 重新渲染上方两张 README 预览图：
+
+```sh
+node scripts/render-previews.mjs
 ```
 
 5 项离线测试覆盖弹窗控件、课程筛选、关闭自动登录、旧版数据清理及清理失败时的提示。测试使用模拟数据，尚未用真实教务账号验证线上选课全流程。教务页面改版可能影响兼容性。
