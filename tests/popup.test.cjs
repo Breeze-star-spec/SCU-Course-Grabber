@@ -5,9 +5,9 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
-const html = read('popup.html');
-const popup = read('popup.js');
-const view = read('view.js');
+const html = read('src/popup/popup.html');
+const popup = read('src/popup/popup.js');
+const view = read('src/popup/view.js');
 
 class Control {
   constructor(tag = 'div') {

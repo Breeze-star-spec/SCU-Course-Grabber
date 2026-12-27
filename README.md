@@ -21,7 +21,7 @@
 
 ## 安装与更新
 
-1. **[下载完整包](https://github.com/Breeze-star-spec/SCU-Seat-Watch/releases/download/v1.5.5/SCU-Seat-Watch-v1.5.5-Full.zip)**，解压到准备长期保留的文件夹。仓库根目录的两个 v1.5.4 压缩包是历史版本。
+1. **[下载完整包](https://github.com/Breeze-star-spec/SCU-Seat-Watch/releases/download/v1.5.5/SCU-Seat-Watch-v1.5.5-Full.zip)**，解压到准备长期保留的文件夹。后续版本请到[最新发布](https://github.com/Breeze-star-spec/SCU-Seat-Watch/releases/latest)下载名称以 `-Full.zip` 结尾的附件。
 2. **打开扩展管理页**。在 Chrome 地址栏输入 `chrome://extensions`，或在 Edge 输入 `edge://extensions`。
 3. **开启开发者模式**，点击「加载已解压的扩展程序」，选中直接包含 `manifest.json` 的文件夹。安装后请保留该目录。
 4. **固定「川大余课提醒」**，在「设置」里点「测试通知」。想先熟悉界面，可以打开「离线演示」，无需登录教务系统。
@@ -60,7 +60,7 @@
 <details>
 <summary><strong>「仅提醒」和「自动选课」有什么区别？</strong></summary>
 
-默认的「仅提醒」最多关注 20 个教学班，发现余量时通知你，由你手动提交。可选的「自动选课」默认关闭，支持 1 至 10 个目标。提交后仍需核对选课记录。扩展无法判断所有资格限制、学分上限、时间冲突或教材费用。详见[使用说明](使用说明.txt)。
+默认的「仅提醒」最多关注 20 个教学班，发现余量时通知你，由你手动提交。可选的「自动选课」默认关闭，支持 1 至 10 个目标。提交后仍需核对选课记录。扩展无法判断所有资格限制、学分上限、时间冲突或教材费用。详见[使用说明](docs/使用说明.txt)。
 
 </details>
 
@@ -87,7 +87,17 @@
 
 ## 开发与测试
 
-弹窗由 [popup.html](popup.html)、[ui.css](ui.css)、[popup.js](popup.js) 和 [view.js](view.js) 组成。[page.js](page.js) 处理页面交互，[worker.js](worker.js) 负责后台任务。[demo.html](demo.html) 提供离线演示。
+直接从源码加载时，选择包含 [manifest.json](manifest.json) 的仓库根目录，无需构建。发布用的 ZIP 包放在 [Releases](https://github.com/Breeze-star-spec/SCU-Seat-Watch/releases)。
+
+| 目录 | 内容 |
+| --- | --- |
+| [src/](src/) | 后台任务、教务页交互和共享样式 |
+| [src/popup/](src/popup/) | 扩展弹窗、课程筛选与设置 |
+| [src/demo/](src/demo/) | 离线演示页面和模拟数据 |
+| [icons/](icons/) | 扩展图标和通知图标 |
+| [ocr/](ocr/) | 本地识别模块、模型和第三方许可 |
+| [docs/](docs/) | [使用说明](docs/使用说明.txt)和界面截图 |
+| [tests/](tests/) | 离线测试 |
 
 使用 Node.js 20 或更高版本，在仓库根目录运行以下命令。
 

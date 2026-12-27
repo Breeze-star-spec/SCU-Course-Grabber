@@ -18,7 +18,7 @@ el('run').onclick=async()=>{
         const r=await coursePage('submit',['100000001_01'],p.button,true,{signature:preview.signature,until:Date.now()+5000});
         if(!r.attempted || taken!==1)throw Error(r.error||'模拟点击未完成');
         el('log').textContent='01 班出现一个名额，插件已点击一次模拟选课按钮。演示结束。';
-        await chrome.notifications.create('demo',{type:'basic',iconUrl:'128.png',title:'模拟点击完成 · 01 班',message:'演示结束。这是测试通知。'});
+        await chrome.notifications.create('demo',{type:'basic',iconUrl:chrome.runtime.getURL('icons/128.png'),title:'模拟点击完成 · 01 班',message:'演示结束。这是测试通知。'});
         break;
       }
       el('log').textContent='01 班余 0 人。02 班的余量不会触发提醒。';

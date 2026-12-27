@@ -1,0 +1,6 @@
+# Local release archives belong in GitHub Releases.
+/SCU-Seat-Watch-*.zip
+
+# OS metadata
+.DS_Store
+Thumbs.db

@@ -52,7 +52,7 @@ async function save(s) {
   await chrome.action.setBadgeText({text});
 }
 async function notify(title,message,id=notice) {
-  await chrome.notifications.create(id,{type:'basic',iconUrl:'128.png',title,message,priority:2,requireInteraction:id===notice});
+  await chrome.notifications.create(id,{type:'basic',iconUrl:chrome.runtime.getURL('icons/128.png'),title,message,priority:2,requireInteraction:id===notice});
 }
 async function pause(s,state,message) {
   await chrome.alarms.clear(alarm);
@@ -453,14 +453,14 @@ chrome.runtime.onMessage.addListener((m,sender,send)=>{
     return true;
   }
   if(m.type==='scu-autologin-notify') {
-    chrome.notifications.create('autologin-'+Date.now(),{type:'basic',iconUrl:'128.png',
+    chrome.notifications.create('autologin-'+Date.now(),{type:'basic',iconUrl:chrome.runtime.getURL('icons/128.png'),
       title:String(m.title||'川大自动登录').slice(0,40),message:String(m.message||'').slice(0,200),priority:2,requireInteraction:false})
       .then(()=>send({ok:true}),()=>send({ok:false}));
     return true;
   }
 });
 chrome.runtime.onMessage.addListener((m,sender,send)=>{
-  if(sender.id!==chrome.runtime.id || sender.url!==chrome.runtime.getURL('popup.html')) return;
+  if(sender.id!==chrome.runtime.id || sender.url!==chrome.runtime.getURL('src/popup/popup.html')) return;
   (async()=>{
     switch(m.type) {
       case 'scan': return inspect(m.tabId);

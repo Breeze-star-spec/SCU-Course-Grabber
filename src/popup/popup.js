@@ -122,7 +122,7 @@ $('start').onclick=async()=>{
 $('focus').onclick=()=>request('focus').catch(()=>note('原标签页已关闭，请重新进入教务系统。'));
 $('stop').onclick=()=>{note('');request('stop').catch(e=>note(e.message));};
 $('test').onclick=()=>request('test').then(()=>note('测试已发出。没看到时，请检查系统通知和勿扰模式。')).catch(()=>note('通知失败，请检查权限。'));
-$('demo').onclick=()=>chrome.tabs.create({url:chrome.runtime.getURL('demo.html')});
+$('demo').onclick=()=>chrome.tabs.create({url:chrome.runtime.getURL('src/demo/demo.html')});
 let ocrSupported=false;
 async function sendOcr(msg) {
   return await chrome.tabs.sendMessage(tabId,msg);
