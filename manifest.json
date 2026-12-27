@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "川大余课提醒",
+  "description": "持续多课蹲抢（已选记录确认，同课去重两阶段无顺序结算且在途互斥），本地 OCR 与可选自动登录。",
+  "version": "1.5.4",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "alarms",
+    "notifications",
+    "storage"
+  ],
+  "host_permissions": [
+    "*://zhjw.scu.edu.cn/*",
+    "*://id.scu.edu.cn/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "川大余课提醒"
+  },
+  "icons": {
+    "16": "16.png",
+    "48": "48.png",
+    "128": "128.png"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://zhjw.scu.edu.cn/*"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle",
+      "js": [
+        "ocr/model-assets.js",
+        "ocr/zhjw-engine.js",
+        "ocr/centroid-engine.js",
+        "ocr/content.js",
+        "ocr/autologin.js"
+      ]
+    },
+    {
+      "matches": [
+        "*://id.scu.edu.cn/*"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle",
+      "js": [
+        "ocr/model-assets.js",
+        "ocr/zhjw-engine.js",
+        "ocr/centroid-engine.js",
+        "ocr/content.js",
+        "ocr/autologin.js"
+      ]
+    }
+  ]
+}

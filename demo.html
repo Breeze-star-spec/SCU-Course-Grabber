@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>余课提醒 · 离线演示</title><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="demo.css"></head>
+<body><header><img src="48.png" width="36" alt=""><h1>川大余课提醒</h1><b>离线演示</b></header>
+<main><h2>只选 01 班，模拟一次自动提交</h2>
+<p>下表是模拟数据。第 1 次查询只有 02 班有余量，第 2 次查询时 01 班会空出一个名额。演示不会访问教务系统。</p>
+<table><thead><tr><th>课程号</th><th>课序号</th><th>课程名</th><th>课余量</th><th>操作</th></tr></thead>
+<tbody><tr><td>100000001</td><td>01</td><td>示例课程</td><td id="seat">0</td><td><button id="take" disabled>选课</button></td></tr>
+<tr><td>100000001</td><td>02</td><td>示例课程</td><td>3</td><td>非目标</td></tr></tbody></table>
+<div class="row"><button id="run" class="primary">开始演示</button><button id="query" tabindex="-1">查询</button></div>
+<div id="log" aria-live="polite">等待开始</div>
+<footer>正式使用时，请在川大选课页面点击浏览器工具栏里的插件图标。可以先点“测试桌面通知”检查系统设置。</footer></main>
+<script src="page.js"></script><script src="demo.js"></script></body></html>

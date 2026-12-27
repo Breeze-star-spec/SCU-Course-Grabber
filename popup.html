@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>川大余课提醒</title><link rel="stylesheet" href="ui.css"></head>
+<body><header><img src="48.png" width="34" height="34" alt=""><h1>川大余课提醒</h1><b id="phase">未开始</b></header>
+<main>
+<section id="status" hidden><strong id="message"></strong><div id="stats"></div><div id="counts"></div><div class="row"><button id="focus">返回教务页</button><button id="stop">停止监看</button></div></section>
+<div id="setup">
+<div class="row"><h2>选择教学班</h2><button class="link" id="scan">重新识别</button></div>
+<p id="guide">请在川大教务页先手动查询一次。</p>
+<select id="frame" aria-label="查询区域" hidden></select>
+<div id="choices"></div>
+<label for="ids">课程号_课序号 <small>每行一个，保留前导零</small></label>
+<textarea id="ids" spellcheck="false" rows="3" placeholder="例如 104294020_01"></textarea>
+<div class="row space"><label for="period">查询间隔</label><select id="period"><option value="0.5" selected>30 秒</option><option value="0.75">45 秒</option><option value="1">1 分钟</option><option value="2">2 分钟</option><option value="3">3 分钟</option><option value="5">5 分钟</option><option value="10">10 分钟</option></select></div>
+<label class="auto"><input id="auto" type="checkbox"> 持续自动蹲抢（最多 10 个班，抢到继续蹲剩下的）</label>
+<div class="row space" id="autoOpts" hidden><label for="autoMax">每轮最多提交</label><select id="autoMax"><option value="1">1 个（最稳）</option><option value="2">2 个</option><option value="3" selected>3 个</option><option value="5">5 个</option></select></div>
+<label class="auto" id="dedupWrap" hidden><input id="dedupCourse" type="checkbox" checked> 同课备选去重：确认选上某班后，才划掉同课程号其他备选</label>
+<label class="auto" id="stopFirstWrap" hidden><input id="stopOnFirst" type="checkbox"> 中途暂停：任意提交 1 个班后立刻全部停止</label>
+<div hidden id="warning">点了不等于选上：提交后查询教务「已选课程记录」，查到对应课程号和课序号才算选上并划掉备选；未查到或读取失败都退回继续监控（绝不凭列表消失误判）。<strong id="preview"></strong></div>
+<button class="primary" id="start" disabled>开始监看</button>
+</div>
+<div class="ocr-box">
+  <label class="auto"><input id="ocrEnabled" type="checkbox"> 本地 OCR 自动填验证码</label>
+  <div class="ocr-bar"><span id="ocrHint">识别登录页与选课验证码，全程本地运行</span><button class="link" id="ocrRetry" type="button">立即识别</button></div>
+</div>
+<div class="login-box">
+  <label class="auto"><input id="autoLoginEnabled" type="checkbox"> 自动登录（登录页自动提交，最多 2 次）</label>
+  <div class="login-fields">
+    <input id="loginUser" type="text" placeholder="学号 / 账号" autocomplete="off" spellcheck="false">
+    <input id="loginPass" type="password" placeholder="密码（仅保存在本机浏览器）" autocomplete="new-password">
+  </div>
+  <div class="ocr-bar"><span id="autoLoginHint">默认关闭；验证码错才重试，密码错/锁定立即停</span><button class="link" id="autoLoginNow" type="button">本页立即登录</button></div>
+  <div class="ocr-bar"><span class="muted">密码明文存于本机浏览器存储，公共电脑勿开</span><button class="link" id="autoLoginClear" type="button">清除密码</button></div>
+</div>
+<p id="note" role="status"></p>
+<footer><div class="row"><button id="test" class="link">测试桌面通知</button><button id="demo" class="link">打开模拟演示 ↗</button></div>
+保持登录和页面打开。默认只提醒。提交后请核对个人课表，确认是否选中。</footer>
+</main><script src="popup.js"></script></body></html>
