@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.5/SCU-Seat-Watch-v1.5.5-Full.zip">📦 下载 v1.5.5 完整版（ZIP）</a></strong>
+  <strong><a href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.6/SCU-Course-Grabber-v1.5.6-Full.zip">📦 下载 v1.5.6 完整版（ZIP）</a></strong>
   　·　<a href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/latest">最新发布</a>
   　·　<a href="#安装与更新">安装与更新</a>
   　·　<a href="#常见问题">常见问题</a>
@@ -21,9 +21,7 @@
 
 ## 安装与更新
 
-1. **[下载完整包](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.5/SCU-Seat-Watch-v1.5.5-Full.zip)**，解压到准备长期保留的文件夹。后续版本请到[最新发布](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/latest)下载名称以 `-Full.zip` 结尾的附件。
-
-   > 说明：GitHub 上现有的 v1.5.5 预打包附件仍是旧名称「川大余课提醒」与旧配色界面；「川大蹲课助手」v1.5.6 锦绣红新界面与图标请从最新 `main` 源码目录直接加载（或下载 v1.5.6 完整包）。
+1. **[下载完整包](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.6/SCU-Course-Grabber-v1.5.6-Full.zip)**，完整解压到准备长期保留的文件夹（解压后直接能看到 `manifest.json`，无需再进一层子文件夹）。后续版本请到[最新发布](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/latest)下载名称以 `-Full.zip` 结尾的附件。
 2. **打开扩展管理页**。在 Chrome 地址栏输入 `chrome://extensions`，或在 Edge 输入 `edge://extensions`。
 3. **开启开发者模式**，点击「加载已解压的扩展程序」，选中直接包含 `manifest.json` 的文件夹。安装后请保留该目录。
 4. **固定「川大蹲课助手」**，在「设置」里点「测试通知」。想先熟悉界面，可以打开「离线演示」，无需登录教务系统。
