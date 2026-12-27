@@ -119,7 +119,7 @@ const independent = (() => {
     const codes = [...new Set(s.ids.filter(pending).map(id=>id.split('_')[0]))];
     const startAt = s.cursor%codes.length;
     const candidates=new Set();
-    let confirmed;
+    let confirmed, softNote='';
     let attempts=0, failures=0;
     const hits=[];
     let fatal;
@@ -146,7 +146,7 @@ const independent = (() => {
           if (value===null) continue;
           if (s.autoMode) {
             if(match.name!==s.names[id] || match.ambiguous) { fatal=id+' 的课名或班级信息变化，请重新核对。'; break; }
-            if(value>0) candidates.add(id);
+            if(value>0 && !(s.captchaUntil?.[id]>Date.now())) candidates.add(id);
             continue;
           }
           if (value>0 && !s.available[id]) hits.push(id+' 余 '+value+' 人');
@@ -157,10 +157,16 @@ const independent = (() => {
       if(s.autoMode && !fatal && candidates.size && !controller.signal.aborted) {
         const id=s.ids.find(key=>candidates.has(key));
         const result=await independentAuto.attempt(s,id,controller.signal);
+        if(result.softCaptcha) {
+          s.captchaUntil=s.captchaUntil||{};
+          s.captchaUntil[id]=Date.now()+Math.max(3*60000,(s.period||1)*60000);
+          softNote=result.reason||'本轮验证码暂未通过';
+        }
         if(result.error) fatal=result.error;
         if(result.full) s.counts[s.ids.indexOf(id)]=0;
         if(result.confirmed) {
           confirmed=id;
+          if(s.captchaUntil) delete s.captchaUntil[id];
           s.doneIds.push(id);
           for(const key of s.ids) {
             if(key!==id && key.split('_')[0]===id.split('_')[0] && pending(key)) s.dedupedIds.push(key);
@@ -194,7 +200,7 @@ const independent = (() => {
           (unknown?' · '+unknown+' 个班待核对':'')+rotation;
         if(s.autoMode) {
           s.message=(confirmed?confirmed+' 已确认选上 · ':'')+'独立自动选课 · 剩余 '+s.ids.filter(pending).length+' 个班'+
-            (unknown?' · '+unknown+' 个班待核对':'')+rotation;
+            (unknown?' · '+unknown+' 个班待核对':'')+rotation+(softNote?' · 验证码冷却中，稍后自动重试':'');
           if(confirmed) {
             try { await notify('已确认选上 · 其他班仍在监看',confirmed+' 已在已选记录中确认，请核对个人课表。'); }
             catch { s.message+=' · 请检查通知权限'; }

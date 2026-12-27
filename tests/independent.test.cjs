@@ -21,7 +21,7 @@ function fixture(reply) {
     action:{setBadgeText:async()=>{},setBadgeBackgroundColor:async()=>{}}
   };
   const env=vm.createContext({chrome,AbortController,URLSearchParams,URL,crypto:require('node:crypto'),clearTimeout,
-    setTimeout:(fn,ms)=>[1000,1800].includes(ms)?setImmediate(fn):setTimeout(fn,ms),
+    setTimeout:(fn,ms)=>[1000,1200,1800].includes(ms)?setImmediate(fn):setTimeout(fn,ms),
     fetch:async(url,opts)=>{
       const code=opts.body.get('kch');
       requests.push({url,opts,code});
@@ -34,6 +34,7 @@ function fixture(reply) {
   vm.runInContext(read('worker.js'),env);
   const run=expr=>vm.runInContext(expr,env);
   return {catalog:env.catalogLookup,chrome,requests,notices,opened,alarms,preview:ids=>run("independentAuto").preview({tabId:12,period:1,ids}),get watch(){return watch;},
+    mutateWatch:fn=>fn(watch),
     start:(ids,extra={})=>env.start({tabId:12,ids,period:1,independent:true,...extra}),
     lookup:code=>run('independent').lookup(code),remove:id=>removed(id),focus:env.focus,
     tick:()=>{watch.next=0;return env.check();},
@@ -136,13 +137,13 @@ test('independent mode rejects unconfirmed enrollment and invalid inputs',async(
 function automatic(opts={}) {
   const f=fixture(code=>response({rows:[row(code,'01',1),row(code,'02',2)]}));
   const path='/student/courseSelect/freeCourse/index',url='https://zhjw.scu.edu.cn'+path;
-  const calls=[],submitted=[],closed=[];
+  const calls=[],submitted=[],closed=[],clicks=[],worlds=[];
   f.chrome.tabs.create=async data=>{
     assert.equal(data.active,false);assert.equal(data.url,url);return {id:87};
   };
   f.chrome.tabs.get=async id=>({id,status:'complete',url,active:opts.active||false});
   f.chrome.tabs.remove=async id=>closed.push(id);
-  f.chrome.scripting={executeScript:async({target,args})=>{
+  f.chrome.scripting={executeScript:async({target,args,world})=>{
     const [mode,ids]=args||[],id=ids?.[0];
     const result=value=>[{documentId:'d',result:value}];
     calls.push(mode);
@@ -154,11 +155,15 @@ function automatic(opts={}) {
     if(mode==='directQuery'){
       if(opts.before) await opts.before(f);
       if(opts.block) return result({error:'需要验证码'});
+      if(opts.queryCaptcha) return result({captchaPending:true,reason:'查询验证码 OCR 未填入'});
       return result(opts.full?{full:true}:{signature:'one'});
     }
     if(mode==='directSubmit'){
       assert.equal(args[4].signature,'one');assert.equal(args[4].name,'测试课');
-      submitted.push(id);return result({attempted:true});
+      clicks.push(id);worlds.push(world);
+      const out=typeof opts.submitResult==='function'?opts.submitResult(clicks.length):(opts.submitResult||{attempted:true});
+      if(!out.outcome || out.outcome==='ok-signal' || out.outcome==='unknown') submitted.push(id);
+      return result(out);
     }
     throw Error(mode);
   }};
@@ -167,7 +172,7 @@ function automatic(opts={}) {
     await f.start(ids,{auto:true,ticket});
     await f.remove(12);
   };
-  return Object.assign(f,{arm,calls,submitted,closed});
+  return Object.assign(f,{arm,calls,submitted,closed,clicks,worlds});
 }
 test('auto preview binds the ordered list, interval and single-use authorization',async()=>{
   const f=automatic(), ids=['A100_01','A100_02'];
@@ -204,6 +209,64 @@ test('unknown outcome pauses without repeating or removing alternatives',async()
   assert.equal(f.watch.reviewTab,87);
   assert.equal(f.closed.length,0);
 });
+test('independent captcha failure soft-yields with per-class cooldown and retries later in MAIN world',async()=>{
+  let pass=false;
+  const f=automatic({submitResult:()=>pass?{attempted:true,outcome:'ok-signal'}:{attempted:true,outcome:'captcha',reason:'验证码多次尝试仍未通过'}});
+  await f.arm(['A100_01','A100_02']);
+  await f.tick();
+  assert.deepEqual(f.clicks,['A100_01']);
+  assert.deepEqual(f.worlds,['MAIN']);
+  assert.deepEqual(f.submitted,[]);
+  assert.deepEqual(f.watch.doneIds,[]);
+  assert.deepEqual(f.watch.dedupedIds,[]);
+  assert.equal(f.watch.state,'watch');
+  assert.ok(f.watch.captchaUntil.A100_01>Date.now());
+  assert.deepEqual(f.closed,[87]); // failed attempt's background tab closed, no leak
+  assert.match(f.watch.message,/验证码冷却中/);
+
+  // Cooldown for A100_01 does not kill the watch: the sibling alternative can be tried next round.
+  await f.tick();
+  assert.deepEqual(f.clicks,['A100_01','A100_02']);
+  assert.equal(f.watch.state,'watch');
+
+  // Once cooldown expires and OCR passes, enrollment confirmation dedups alternatives exactly once.
+  pass=true;
+  f.mutateWatch(w=>{for(const k of Object.keys(w.captchaUntil||{})) w.captchaUntil[k]=0;});
+  await f.tick();
+  assert.equal(f.submitted.length,1);
+  assert.deepEqual(f.watch.doneIds,f.submitted);
+  assert.equal(f.watch.dedupedIds.length,1);
+  assert.ok(f.worlds.every(w=>w==='MAIN'));
+});
+
+test('independent query captcha not filled by OCR never clicks submit and keeps watching',async()=>{
+  const f=automatic({queryCaptcha:true});
+  await f.arm(['A100_01']);
+  await f.tick();
+  assert.equal(f.clicks.length,0);
+  assert.deepEqual(f.submitted,[]);
+  assert.equal(f.watch.state,'watch');
+  assert.ok(f.watch.captchaUntil.A100_01>Date.now());
+  assert.deepEqual(f.closed,[87]);
+});
+
+test('independent pure confirm dialog and risk block never auto-confirm and keep review tab',async()=>{
+  for(const submitResult of [
+    {attempted:true,outcome:'confirm-dialog',dialogText:'确认选课吗'},
+    {attempted:false,outcome:'page-blocked',reason:'页面存在滑块'}
+  ]) {
+    const f=automatic({submitResult});
+    await f.arm(['A100_01','A100_02']);
+    await f.tick();
+    assert.equal(f.watch.state,'error');
+    assert.deepEqual(f.watch.doneIds,[]);
+    assert.deepEqual(f.watch.dedupedIds,[]);
+    assert.equal(f.watch.reviewTab,87);
+    assert.deepEqual(f.closed,[]);
+    assert.deepEqual(f.submitted,[]);
+  }
+});
+
 test('challenge, existing record, active page, occupied seat and Stop never submit',async()=>{
   for(const [opts,state] of [[{block:true},'error'],[{other:true},'error'],[{active:true},'error'],
     [{already:true},'hit'],[{full:true},'watch'],[{before:f=>f.stop()},'idle']]) {

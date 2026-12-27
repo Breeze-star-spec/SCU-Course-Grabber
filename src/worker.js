@@ -365,7 +365,7 @@ async function start(m) {
 async function check() {
   const s=await serial(async()=>{
     const task=await get();
-    if(task.state==='busy' && Date.now()-task.started>(task.independent && task.autoMode?65000:40000)) return pause(task,'error','上次查询未完成，请检查教务页面。');
+    if(task.state==='busy' && Date.now()-task.started>(task.independent && task.autoMode?180000:40000)) return pause(task,'error','上次查询未完成，请检查教务页面。');
     if(task.state!=='watch'||task.next>Date.now()+500) return;
     task.state='busy';task.started=Date.now();task.next=task.started+task.period*60000;
     task.message='正在等待新余量…';

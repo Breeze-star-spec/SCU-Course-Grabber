@@ -166,7 +166,7 @@ async function coursePage(mode, ids = [], expected = '', demo = false, bound = n
   }
   const mark = el => JSON.stringify([location.pathname, el.tagName, el.id,clean(el.innerText||el.value)]);
   const btns=buttons();
-  // This flow runs in an isolated world. Never attempt a challenge or a dialog.
+  // Independent flow uses local OCR for text captchas only; never handles risk dialogs or non-captcha confirms.
   const independentForm=()=>[...document.querySelectorAll('input[name="kch" i],input#kch,input[name="courseNumber"],input#courseNumber,input[placeholder*="课程号"]')]
     .filter(el=>visible(el) && ['text','search'].includes(el.type) && !el.readOnly && !el.disabled);
   if(mode==='discover') {
@@ -195,36 +195,67 @@ async function coursePage(mode, ids = [], expected = '', demo = false, bound = n
   );
   if(mode==='preview' && blocked()) return error(verify);
   const independentClick=mode==='directSubmit';
-  const directBlocked=()=>blocked() || captchaInputs().length>0 ||
-    [...document.querySelectorAll('iframe,dialog[open],[role=dialog],.modal.show,.modal.in,.layui-layer,.bootbox,.sweet-alert,.ui-dialog,#yzm_area,img[src*="captcha" i],input[type=password]')].some(visible);
-  if(mode==='directQuery' || independentClick) {
+  const allQ=s=>[...document.querySelectorAll(s)];
+  const visDialogs=()=>allQ('dialog[open],[role=dialog],.modal.in,.modal.show,.layui-layer,.bootbox,.sweet-alert,.ui-dialog')
+    .filter(el=>visible(el) && !/loading|loadmask/i.test(String(el.className||'')));
+  const riskBlocked=()=>allQ('[role=alert],.alert-danger,.modal.show,.modal.in,.layui-layer-content,.bootbox,.sweet-alert,.ui-dialog')
+    .some(el=>visible(el) && /频繁|重新登录|登录失效|已过期|系统繁忙|稍后再试|访问受限/.test(value(el))) ||
+    allQ('iframe').some(el=>visible(el)) || allQ('[aria-busy=true],.loadmask').some(el=>visible(el));
+  // Allow a visible captcha dialog with captcha input; never auto-handle non-captcha dialogs.
+  const nonCaptchaDialog=()=>visDialogs().some(d=>{
+    const ins=[...d.querySelectorAll(captchaSel)].filter(el=>visible(el));
+    return ins.length===0 && value(d).length>1;
+  });
+  const independentFormOk=code=>independentForm().length===1 && independentForm()[0].isConnected && independentForm()[0].value===code;
+  if(mode==='directQuery') {
     const fields=independentForm(), field=fields[0], button=btns[0], code=ids[0].split('_')[0];
     if(location.origin!=='https://zhjw.scu.edu.cn' || fields.length!==1 || ids.length!==1 || !bound?.name ||
-       directBlocked() || document.querySelector('input[type=checkbox]:checked')) return error(verify);
-    if(mode==='directQuery') {
-      if((button.form && button.form!==field.form) || (button.form && new URL(button.form.action,location.href).origin!==location.origin) ||
-         button.hasAttribute('formaction') || /退课|删除|提交|撤销|保存|drop|delete|submit/i.test([button.id,button.name,button.title,button.getAttribute('onclick')].join(' ')))
-        return error('无法核对课程查询表单。');
-      field.value=code;
-      for(const type of ['input','change']) field.dispatchEvent(new Event(type,{bubbles:true}));
-      if(field.value!==code || directBlocked() || !button.isConnected || button.disabled || mark(button)!==expected) return error(verify);
-      const previous=new Set(tableRows().filter(r=>r.key===ids[0]).map(r=>r.tr));
-      button.click();
-      const until=Date.now()+7000;
-      do {
-        await sleep(250);
-        if(directBlocked()) return error(verify);
-        if([...document.querySelectorAll('[aria-busy=true],.loadmask')].some(visible)) continue;
-        const found=tableRows().filter(r=>r.key===ids[0]);
-        if(found.length>1) return error('目标教学班不唯一。');
-        if(!found.length || previous.has(found[0].tr) || found[0].seats===null) continue;
-        if(clean(found[0].name)!==clean(bound.name)) return error('课名已变化，请重新核对。');
-        if(found[0].seats===0) return {full:true};
-        break;
-      } while(Date.now()<until);
-      if(Date.now()>=until) return error('没有查到新的目标班级，请检查页面或登录状态。');
+       riskBlocked() || nonCaptchaDialog() || document.querySelector('input[type=checkbox]:checked')) return error(verify);
+    if((button.form && button.form!==field.form) || (button.form && new URL(button.form.action,location.href).origin!==location.origin) ||
+       button.hasAttribute('formaction') || /退课|删除|提交|撤销|保存|drop|delete|submit/i.test([button.id,button.name,button.title,button.getAttribute('onclick')].join(' ')))
+      return error('无法核对课程查询表单。');
+    field.value=code;
+    for(const type of ['input','change']) field.dispatchEvent(new Event(type,{bubbles:true}));
+    if(captchaInputs().length && !captchaFilled(captchaInputs())) {
+      const prev0=snapCapState();
+      await waitCaptchaReady(prev0,3500);
+      if(!captchaFilled(captchaInputs())) { refreshCaptchaImages(); await waitCaptchaReady(prev0,4500); }
     }
-    if(!field.isConnected || field.value!==code || directBlocked()) return error(verify);
+    if(field.value!==code || riskBlocked() || nonCaptchaDialog() || !button.isConnected || button.disabled || mark(button)!==expected) return error(verify);
+    if(captchaInputs().length && !captchaFilled(captchaInputs())) return {captchaPending:true,reason:'查询验证码自动识别未在限时内填入'};
+    const previous=new Set(tableRows().filter(r=>r.key===ids[0]).map(r=>r.tr));
+    let queryRetried=false;
+    button.click();
+    const until=Date.now()+8000;
+    do {
+      await sleep(250);
+      if(riskBlocked() || nonCaptchaDialog()) return error(verify);
+      const capErr=allQ('[role=alert],.alert-danger,.layui-layer-content,.bootbox,.sweet-alert,.ui-dialog')
+        .some(el=>visible(el) && /验证码.*(错误|有误|不正确|未通过|不能为空)/.test(value(el)));
+      if(capErr && !queryRetried) {
+        queryRetried=true;
+        const prev=snapCapState();
+        refreshCaptchaImages();
+        await waitCaptchaReady(prev,5000);
+        if(!captchaFilled(captchaInputs())) return {captchaPending:true,reason:'查询验证码重试后 OCR 仍未填入'};
+        if(!independentFormOk(code) || !button.isConnected || button.disabled || mark(button)!==expected) return error(verify);
+        button.click();
+        continue;
+      }
+      if(captchaInputs().length && !captchaFilled(captchaInputs())) continue;
+      if(allQ('[aria-busy=true],.loadmask').some(visible)) continue;
+      const found=tableRows().filter(r=>r.key===ids[0]);
+      if(found.length>1) return error('目标教学班不唯一。');
+      if(!found.length || previous.has(found[0].tr) || found[0].seats===null) continue;
+      if(clean(found[0].name)!==clean(bound.name)) return error('课名已变化，请重新核对。');
+      if(found[0].seats===0) return {full:true};
+      break;
+    } while(Date.now()<until);
+    if(Date.now()>=until) {
+      if(captchaInputs().length) return {captchaPending:true,reason:'查询后仍未显示目标班级，可能卡在查询验证码'};
+      return error('没有查到新的目标班级，请检查页面或登录状态。');
+    }
+    if(!independentFormOk(code) || nonCaptchaDialog()) return error(verify);
   }
   if(mode==='preview' || mode==='submit' || independentClick || mode==='directQuery') {
     if(ids.length!==1) return error('自动提交只接受一个教学班。');
@@ -253,8 +284,9 @@ async function coursePage(mode, ids = [], expected = '', demo = false, bound = n
           [el.name,el.id,el.placeholder,el.alt,el.title,el.getAttribute('src'),el.getAttribute('aria-label'),el.previousElementSibling?.innerText?.slice(-12)].join(' ')) &&
         (el.tagName==='IFRAME' || el.value.trim().length<4)) ||
       !captchaFilled(captchaInputs());
-    if(independentClick || mode==='directQuery') {
-      if(directBlocked() || blockedForm() || riskBlocked()) return error(verify);
+    if(mode==='directQuery') {
+      if(riskBlocked() || nonCaptchaDialog()) return error(verify);
+      if(captchaInputs().length && !captchaFilled(captchaInputs())) return {captchaPending:true,reason:'提交前验证码状态未就绪'};
     } else if(mode==='preview') {
       if(!captchaFilled(captchaInputs())) await waitCaptchaReady(null,3500);
       if(blockedForm()) return error('页面有未完成的验证码、对话框或正在加载，请手动处理。');
@@ -307,7 +339,8 @@ async function coursePage(mode, ids = [], expected = '', demo = false, bound = n
       const fresh=tableRows().filter(r=>r.key===ids[0]);
       return fresh.length===1 && fresh[0].tr===tr && fresh[0].identity===row.identity &&
         fresh[0].seats>0 && btns[0].isConnected && mark(btns[0])===expected && identity()===signature &&
-        action.isConnected && available(action) && !forbidden(action) && !(mode==='submit'?preClickBlocked():blockedForm()) && Date.now()<=bound.until;
+        action.isConnected && available(action) && !forbidden(action) && !(mode==='submit'||independentClick?preClickBlocked():blockedForm()) && Date.now()<=bound.until &&
+        !(independentClick && !independentFormOk(ids[0].split('_')[0]));
     };
     if(box) {
       if(!available(box)) return error('选课框不可用，请手动核实。');
@@ -315,12 +348,8 @@ async function coursePage(mode, ids = [], expected = '', demo = false, bound = n
       if(!box.isConnected || !box.checked || !picked() || !unchanged())
         return error('勾选后页面状态变化，请手动检查勾选项，未点提交。');
     } else if(!unchanged()) return error('选课按钮不可用，请手动检查。');
-    if(independentClick) {
-      if(directBlocked() || !unchanged() || (box ? !picked() : selected().length) ||
-         independentForm().length!==1 || independentForm()[0].value!==ids[0].split('_')[0])
-        return error('提交前页面变化，已停止。');
-      action.click();
-      return {attempted:true};
+    if(independentClick && (!unchanged() || (box ? !picked() : selected().length))) {
+      return {attempted:false,outcome:'page-blocked',reason:'提交前页面状态变化，未点击提交'};
     }
     // Install network hooks BEFORE clicking. In MAIN world these see the page's own scripts (incl. jQuery $.ajax).
     const originalOpen=XMLHttpRequest.prototype.open;

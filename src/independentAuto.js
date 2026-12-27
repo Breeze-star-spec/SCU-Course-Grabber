@@ -47,7 +47,7 @@ const independentAuto=(()=>{
   async function attempt(s,id,signal) {
     const url=home+s.route;
     let tabId,doc,dispatched=false,close=false;
-    const end=Date.now()+24000;
+    const end=Date.now()+90000;
     const guard=async()=>{
       const cur=await get();
       if(signal.aborted || cur.token!==s.token || cur.state!=='busy') throw Error('监看已停止。');
@@ -58,7 +58,8 @@ const independentAuto=(()=>{
       const tab=await chrome.tabs.get(tabId);
       if(tab.url!==url || tab.pendingUrl || tab.active) throw Error('后台页已切换、跳转或需要登录，请手动查看。');
       const target=doc?{tabId,documentIds:[doc]}:{tabId,frameIds:[0]};
-      const frames=await chrome.scripting.executeScript({target,func:coursePage,
+      // directSubmit must run in MAIN world so pre-click XHR/fetch hooks see the page's own submit requests.
+      const frames=await chrome.scripting.executeScript({target,world:mode==='directSubmit'?'MAIN':'ISOLATED',func:coursePage,
         args:[mode,[id],s.button,false,bound]});
       const frame=frames[0];
       if(!frame?.documentId || !frame.result || (doc && doc!==frame.documentId))
@@ -87,16 +88,36 @@ const independentAuto=(()=>{
       if(!await enrolled()) {
         const result=await page('directQuery',{name:s.names[id]});
         if(result.full) { close=true; return {full:true}; }
+        if(result.captchaPending) {
+          close=true;
+          return {softCaptcha:true,reason:id+' 查询验证码暂未通过（'+String(result.reason||'OCR 未完成').slice(0,45)+'），保留监控稍后重试'};
+        }
         if(!result.signature) throw Error('未核对选课按钮。');
-        // Serialize the one click against Stop. Never resubmit after an uncertain result.
+        // Mark in-flight under the lock, then run MAIN-world submit outside the lock so Stop is never blocked by OCR waits.
         await serial(async()=>{
           await guard();
           s.inFlight=id;
           await save(s);
-          dispatched=true;
-          const r=await page('directSubmit',{signature:result.signature,name:s.names[id],until:Date.now()+2000});
-          if(!r.attempted) throw Error('未能确认提交。');
         });
+        dispatched=true;
+        const r=await page('directSubmit',{signature:result.signature,name:s.names[id],until:Date.now()+45000});
+        if(r.outcome==='confirm-dialog') {
+          close=false;
+          return {error:id+' 点击后出现纯确认弹窗（「'+String(r.dialogText||'请确认').slice(0,30)+'」），未自动点击。已暂停并保留后台页，请点「返回教务页」手动确认并核对课表。'};
+        }
+        if(r.outcome==='page-blocked' || r.outcome==='rejected') {
+          close=false;
+          return {error:id+' '+(r.outcome==='rejected'?'提交被拒绝：'+String(r.reason||'').slice(0,50):'页面存在滑块、频繁限制或登录异常')+'（未确认选上，已暂停并保留后台页供检查）。'};
+        }
+        if(r.outcome==='captcha' || r.outcome==='captcha-unfilled' || r.attempted===false) {
+          await delay(1200);
+          if(!await enrolled()) {
+            close=true;
+            return {softCaptcha:true,reason:id+' 本轮验证码暂未通过（'+String(r.reason||'OCR 未完成').slice(0,45)+'），保留监控稍后重试'};
+          }
+          delete s.inFlight; close=true;
+          return {confirmed:true};
+        }
         await delay(1800);
         if(!await enrolled()) throw Error('已选记录尚未确认。');
       }
@@ -106,6 +127,7 @@ const independentAuto=(()=>{
       return {error:id+' · '+(dispatched?'请先核对个人课表，不会重复提交。':'已暂停。')+
         (String(e.message).match(/[\u4e00-\u9fff]/)?e.message.slice(0,90):'请手动检查后台页。')};
     } finally {
+      delete s.inFlight;
       if(close && tabId && !signal.aborted) {
         try {
           const tab=await chrome.tabs.get(tabId);
