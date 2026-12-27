@@ -1,6 +1,47 @@
 const $=id=>document.getElementById(id);
 let tabId, pages=[],running=false, onCampusPage=false;
-const current=()=>pages[Number($('frame').value)];
+let direct=false, scanId=0;
+const current=()=>direct ? null : pages[Number($('frame').value)];
+function setMode(enabled) {
+  direct=enabled;
+  $('pageMode').setAttribute('aria-pressed',String(!direct));
+  $('independentMode').setAttribute('aria-pressed',String(direct));
+  $('auto').checked=false;
+  $('directPanel').hidden=$('directHelp').hidden=!direct;
+  $('autoRow').hidden=$('scan').hidden=direct;
+  $('ids').rows=direct?3:2;
+}
+function switchMode(enabled) {
+  if(running || enabled===direct) return;
+  setMode(enabled);
+  chrome.storage.local.set({independentMode:enabled});
+  scan();
+}
+$('pageMode').onclick=()=>switchMode(false);
+$('independentMode').onclick=()=>switchMode(true);
+async function lookupCourse() {
+  if(!direct || $('lookup').disabled) return;
+  const code=$('lookupCode').value.trim().toUpperCase();
+  if(!/^[A-Z0-9-]{3,24}$/.test(code)) return note('请输入单个课程号，例如 104294020。');
+  const id=++scanId;
+  note('');
+  $('lookup').disabled=true;
+  $('lookupHint').textContent='正在查询 '+code+'…';
+  render();
+  $('start').disabled=true;
+  try {
+    const choices=await request('lookup',{code});
+    if(id!==scanId || !direct) return;
+    render(choices);
+    $('lookupHint').textContent=choices.length?'已找到 '+choices.length+' 个班，换课查询会保留已选编号。':'未查到该课程，请核对编号和选课范围。';
+  } catch(e) {
+    if(id===scanId) $('lookupHint').textContent=e.message;
+  } finally { if(id===scanId) $('lookup').disabled=$('start').disabled=false; }
+}
+$('lookup').onclick=lookupCourse;
+$('lookupCode').addEventListener('keydown',e=>{
+  if(e.key==='Enter' && !e.isComposing) { e.preventDefault();lookupCourse(); }
+});
 const ids=()=>[...new Set($('ids').value.toUpperCase().trim().split(/[\s,，;；]+/).filter(Boolean))];
 function note(msg){$('note').textContent=msg;}
 async function request(type,extra={}) {
@@ -17,21 +58,21 @@ function reset() {
   $('stopFirstWrap').hidden=!$('auto').checked;
   $('dedupWrap').hidden=!$('auto').checked;
   $('start').classList.remove('armed');
-  $('start').textContent=$('auto').checked?'核对自动选课信息':'开始监看';
+  $('start').textContent=direct?'开始独立监看':$('auto').checked?'核对自动选课信息':'开始监看';
 }
 $('auto').onchange=()=>{note('');reset();};
 $('autoMax').onchange=()=>{note('');reset();chrome.storage.local.set({autoMax:$('autoMax').value});};
 $('stopOnFirst').onchange=()=>{note('');chrome.storage.local.set({stopOnFirst:$('stopOnFirst').checked});};
 $('dedupCourse').onchange=()=>{note('');chrome.storage.local.set({dedupCourse:$('dedupCourse').checked});};
-function render() {
+function render(choices=[]) {
   reset();
-  const p=current();
+  const p=direct?{choices}:current();
   $('choices').replaceChildren();
   $('courseSearch').value='';
   $('selectedOnly').setAttribute('aria-pressed','false');
   $('start').disabled=!p;
   if(!p) return;
-  $('guide').textContent=p.choices.length?'勾选课程或直接填写。列表数字是页面当前显示值。':'已找到查询按钮。请手动填写当前筛选范围内的教学班。';
+  $('guide').textContent=direct?'登录教务系统后，可按课程号查班级，或直接在下方填写多门课。监看时可以关闭教务标签页。':p.choices.length?'勾选课程或直接填写。列表数字是页面当前显示值。':'已找到查询按钮。请手动填写当前筛选范围内的教学班。';
   const selected=ids();
   for(const {key,name,seats} of p.choices) {
     const label=document.createElement('label'),input=document.createElement('input');
@@ -56,11 +97,28 @@ function sync(){
   chrome.storage.local.set({draft:$('ids').value,period:$('period').value});
 }
 async function scan() {
+  const id=++scanId;
+  $('frame').hidden=true;
+  $('lookup').disabled=false;
+  $('lookupHint').textContent='';
+  if(direct) {
+    pages=[];
+    note('');
+    render();
+    return;
+  }
   reset();
   note('');$('guide').textContent='正在识别查询页…';
   $('scan').disabled=true;$('start').disabled=true;
   pages=[];
-  if(onCampusPage) {try {pages=await request('scan');} catch {}}
+  if(onCampusPage) {
+    try {
+      const result=await request('scan');
+      if(id!==scanId) return;
+      pages=result;
+    } catch {}
+  }
+  if(id!==scanId) return;
   $('frame').replaceChildren();
   pages.forEach((p,i)=>$('frame').add(new Option('查询区域 '+(i+1)+' · '+p.choices.length+' 个教学班',String(i))));
   $('frame').hidden=pages.length<2;
@@ -73,6 +131,7 @@ function display(s={state:'idle'}) {
   $('phase').textContent=({attempt:'待核实',watch:'监看中',busy:'查询中',hit:'有余量',error:'已暂停',idle:'未开始'})[s.state];
   $('status').hidden=s.state==='idle';
   $('setup').hidden=s.state!=='idle';
+  $('focus').textContent=s.independent?'打开教务系统':'返回教务页';
   $('stop').textContent=running?'停止监看':'重新设置';
   $('message').textContent=(running && (s.autoMode||s.approval)?'自动蹲抢已开启 · ':'')+(s.message||'');
   const time=t=>new Date(t).toLocaleTimeString('zh-CN',{hour12:false});
@@ -82,7 +141,7 @@ function display(s={state:'idle'}) {
     const line=document.createElement('div'),v=s.counts?.[i];
     const done=(s.doneIds||[]).includes(id), dedup=(s.dedupedIds||[]).includes(id),
           verifying=!!(s.verifying && s.verifying[id]), manual=(s.manualOnlyIds||[]).includes(id);
-    line.textContent=id+'　'+(done?'已确认选上':verifying?'提交后核实中':dedup?'同课备选已划掉':manual?'转手动提醒':s.state==='error'?'待核对':v==null?(s.autoMode?'待抢/未显示':'未确认'):'余 '+v+' 人');
+    line.textContent=id+'　'+(s.independent?(s.labels?.[i] || (v==null?'待查询':'余 '+v+' 人')):done?'已确认选上':verifying?'提交后核实中':dedup?'同课备选已划掉':manual?'转手动提醒':s.state==='error'?'待核对':v==null?(s.autoMode?'待抢/未显示':'未确认'):'余 '+v+' 人');
     if(done) line.style.color='#006959';
     else if(manual) line.style.color='#a34510';
     else if(verifying) line.style.color='#036958';
@@ -91,13 +150,24 @@ function display(s={state:'idle'}) {
   });
   if(s.state==='idle') { $('auto').checked=false;scan(); }
 }
-$('frame').onchange=render;
+$('frame').onchange=()=>render();
 $('scan').onclick=scan;
 $('ids').oninput=sync;
 $('period').onchange=sync;
 $('start').onclick=async()=>{
   const p=current();
-  if(!p || !ids().length) return note('请先勾选或填写目标课程号和课序号。');
+  if((!direct && !p) || !ids().length) return note('请先勾选或填写目标课程号和课序号。');
+  if(direct) {
+    note('');
+    $('start').disabled=true;
+    try {
+      const options={independent:true,ids:ids(),period:Number($('period').value)};
+      await chrome.storage.local.set({draft:$('ids').value,period:$('period').value});
+      await request('start',options);
+    } catch(e) { note(e.message); }
+    finally { $('start').disabled=false; }
+    return;
+  }
   note('');$('start').disabled=true;
   const options={button:p.button,doc:p.doc,period:Number($('period').value),ids:ids(),auto:$('auto').checked,maxAuto:Number($('autoMax').value),stopOnFirst:$('stopOnFirst').checked,dedupCourse:$('dedupCourse').checked};
   try {
@@ -261,7 +331,7 @@ $('autoLoginNow').onclick=async()=>{
     onCampusPage=host==='zhjw.scu.edu.cn';
     ocrSupported=host==='zhjw.scu.edu.cn'||host==='id.scu.edu.cn';
   } catch {}
-  const d=await chrome.storage.local.get(['draft','period','ocrEnabled','autoLoginEnabled','loginUser','loginPass','autoMax','stopOnFirst','dedupCourse']);
+  const d=await chrome.storage.local.get(['independentMode','draft','period','ocrEnabled','autoLoginEnabled','loginUser','loginPass','autoMax','stopOnFirst','dedupCourse']);
   if(['1','2','3','5'].includes(d.autoMax)) $('autoMax').value=d.autoMax;
   $('stopOnFirst').checked=d.stopOnFirst===true;
   $('dedupCourse').checked=d.dedupCourse!==false;
@@ -277,6 +347,7 @@ $('autoLoginNow').onclick=async()=>{
   refreshOcrStatus();
   refreshAutoLoginHint();
   $('ids').value=d.draft||'';
+  setMode(d.independentMode===true);
   const modern=Number(navigator.userAgent.match(/Chrom(?:e|ium)\/(\d+)/)?.[1]||0)>=120;
   const options=[...$('period').options];
   for(const o of options) if(!modern && Number(o.value)<1)o.remove();

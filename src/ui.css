@@ -174,3 +174,14 @@ select{font-size:12px;line-height:18px;padding:4px 7px;min-width:90px}
 .update-links a:hover{text-decoration:underline}
 #updateZip{padding:6px 11px;border-radius:8px;background:var(--wine);color:white;font-size:12px}
 #updateHelp{display:block;margin-top:9px;background:var(--faint);padding:8px 10px;border-radius:8px;line-height:1.6}
+
+/* Keep the two query modes visually distinct, with a shared selection list. */
+.query-mode{display:flex;gap:3px;background:var(--faint);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:10px}
+.query-mode button{flex:1;border:0;padding:5px 8px;background:transparent;color:var(--muted);border-radius:7px}
+.query-mode button[aria-pressed=true]{color:var(--wine);background:white;box-shadow:0 1px 4px #4319041a}
+.lookup-bar{margin-bottom:8px}
+.lookup-bar input{flex:1;width:0;font:inherit;border:1px solid #dcdde1;border-radius:9px;padding:7px 10px}
+.lookup-bar button{background:var(--tint);border-color:#e8c4bc;color:var(--wine)}
+#lookupHint:not(:empty),#directHelp{display:block;line-height:1.6;font-size:12px;padding:1px 0 7px}
+#lookupHint{color:var(--wine)}
+#directHelp{padding:8px 0 11px}

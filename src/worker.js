@@ -1,4 +1,4 @@
-importScripts('page.js','updates.js');
+importScripts('page.js','updates.js','independent.js');
 // Injected into MAIN world on id.scu.edu.cn (only when auto-login runs there).
 // Reports ONLY status/code/error_description of rest_token; never forwards tokens or passwords.
 function installRestTokenHook() {
@@ -289,6 +289,13 @@ async function start(m) {
   if(![0.5,0.75,1,2,3,5,10].includes(m.period)) throw Error('请选择有效的查询间隔。');
   if(!Array.isArray(m.ids) || !m.ids.length || m.ids.length>20 ||
     !m.ids.every(id=>/^[A-Z0-9-]{3,24}_[A-Z0-9-]{1,10}$/.test(id))) throw Error('请检查课程号和课序号，每次最多 20 个班。');
+  if(m.independent===true) {
+    const task=independent.create(m);
+    await chrome.notifications.clear(notice);
+    await chrome.alarms.create(alarm,{periodInMinutes:task.period});
+    await save(task);
+    return task.token;
+  }
   const page=(await inspect(m.tabId)).find(p=>p.doc===m.doc && p.button===m.button);
   if(!page) throw Error('查询页已改变，请重新识别。');
   let approvals=null, maxAuto=3, stopOnFirst=false, dedupCourse=true, remaining=null;
@@ -326,6 +333,7 @@ async function check() {
     await save(task);return task;
   });
   if(!s) return;
+  if(s.independent) return independent.run(s);
   const isAuto=s.autoMode===true && s.approvals;
   // Monitor EVERY target not yet confirmed enrolled or deduped (includes pending, verifying, manualOnly).
   const queryIds=isAuto
@@ -433,10 +441,16 @@ async function check() {
 chrome.alarms.onAlarm.addListener(a=>{if(a.name===alarm)check();});
 chrome.tabs.onRemoved.addListener(id=>serial(async()=>{
   const s=await get();
-  if(s.tabId===id && ['watch','busy'].includes(s.state)) { delete s.batchActive; await pause(s,'error','选课标签页已关闭，监看已停止。'); }
+  if(!s.independent && s.tabId===id && ['watch','busy'].includes(s.state)) { delete s.batchActive; await pause(s,'error','选课标签页已关闭，监看已停止。'); }
 }));
 async function focus() {
   const s=await get();
+  if(s.independent) {
+    const pages=await chrome.tabs.query({url:'https://zhjw.scu.edu.cn/*'});
+    if(!pages.length) return chrome.tabs.create({url:independent.home});
+    const target=await chrome.tabs.update(pages[0].id,{active:true});
+    return chrome.windows.update(target.windowId,{focused:true});
+  }
   if(!s.tabId) throw Error('没有正在使用的窗口。');
   const tab=await chrome.tabs.update(s.tabId,{active:true});
   await chrome.windows.update(tab.windowId,{focused:true});
@@ -465,10 +479,12 @@ chrome.runtime.onMessage.addListener((m,sender,send)=>{
     switch(m.type) {
       case 'updateStatus': return updates.status();
       case 'checkUpdates': return updates.check(true);
+      case 'lookup': return independent.lookup(m.code);
       case 'scan': return inspect(m.tabId);
       case 'preview': return m.auto===true ? previewAuto(m) : enrollment(m,'preview');
       case 'start': await serial(()=>start(m)); check();return true;
       case 'stop': return serial(async()=>{
+        independent.stop();
         await chrome.alarms.clear(alarm);await chrome.notifications.clear(notice);await save({state:'idle'});return true;
       });
       case 'test': await notify('SCU Course Grabber · 测试','能看到这条消息，说明浏览器已发出通知。','test');return true;

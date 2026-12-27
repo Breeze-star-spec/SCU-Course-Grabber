@@ -20,7 +20,7 @@
     const e = element('span', text, 'badge');
     if (/^余\s*[1-9]|已确认选上/.test(text)) e.dataset.tone = 'green';
     else if (/核实|待核对|手动/.test(text)) e.dataset.tone = 'gold';
-    else if (/未确认|未显示/.test(text)) e.dataset.tone = 'wine';
+    else if (/未确认|未显示|未匹配|查询失败|已暂停/.test(text)) e.dataset.tone = 'wine';
     return e;
   }
   function summary() {
@@ -50,7 +50,7 @@
     by('noMatch').hidden=!rows.length || shown>0;
     by('emptyText').textContent=only && !query.length?'当前列表中没有勾选的班级':'没有匹配的教学班';
     by('listSize').textContent=rows.length ? (query.length || only ? shown+' / '+rows.length : String(rows.length)) : '';
-    by('selectionHint').hidden=!rows.length || !unmatched.size;
+    by('selectionHint').hidden=by('independentMode').getAttribute('aria-pressed')==='true' || !rows.length || !unmatched.size;
     by('selectionHint').textContent=unmatched.size ? '有 '+unmatched.size+' 个填写的班级未在当前列表中显示，请核对编号。':'';
     summary();
   }
