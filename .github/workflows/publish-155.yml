@@ -1,0 +1,72 @@
+name: Publish SCU Seat Watch v1.5.5
+on:
+  push:
+    branches: ['release/v1.5.5']
+    paths: ['.github/workflows/publish-155.yml']
+permissions:
+  contents: write
+concurrency: publish-scu-155
+jobs:
+  publish:
+    if: github.repository == 'Breeze-star-spec/SCU-Seat-Watch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_REPO: Breeze-star-spec/SCU-Seat-Watch
+      TARGET: 1c199e822089c8baaca6419f406d5e7ee5c6a94d
+    steps:
+      - name: Download the exact versioned source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/tarball/$TARGET" > "$RUNNER_TEMP/source.tar.gz"
+          tar -xzf "$RUNNER_TEMP/source.tar.gz" --strip-components=1
+      - name: Run offline tests and build the complete ZIP
+        run: |
+          set -euo pipefail
+          node --test tests/popup.test.cjs
+          for file in *.js ocr/*.js; do node --check "$file"; done
+          python3 - <<'PY'
+          import hashlib, json, pathlib, zipfile
+          root = pathlib.Path('.')
+          files = sorted(p for p in root.rglob('*') if p.is_file() and '.git' not in p.parts and p.suffix != '.zip')
+          assert len(files) == 26
+          assert json.loads((root / 'manifest.json').read_text(encoding='utf-8'))['version'] == '1.5.5'
+          target = pathlib.Path('SCU-Seat-Watch-v1.5.5-Full.zip')
+          with zipfile.ZipFile(target, 'x') as out:
+              for path in files:
+                  info = zipfile.ZipInfo(path.as_posix(), (2026,12,27,4,13,48))
+                  info.create_system = 3
+                  info.external_attr = 0o100644 << 16
+                  out.writestr(info, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+          with zipfile.ZipFile(target) as package:
+              assert package.testzip() is None
+              assert all(package.read(p.as_posix()) == p.read_bytes() for p in files)
+          print(hashlib.sha256(target.read_bytes()).hexdigest())
+          PY
+          sha256sum SCU-Seat-Watch-v1.5.5-Full.zip
+      - name: Publish the verified package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          ## 川大余课提醒 v1.5.5
+
+          ### 本次更新
+
+          - 新增课程搜索，可按课名、课程号或课序号组合查找。
+          - 新增「只看已选」，保留原有勾选顺序，并提示当前列表中未找到的手填班级。
+          - 关闭自动登录时，清除本扩展保存的账号、密码和登录尝试记录。设置页新增旧版残留信息提示。
+          - 更新使用说明并添加 5 项离线测试。浏览器权限保持不变。
+
+          ### 安装与升级
+
+          在 **Assets** 下载 **SCU-Seat-Watch-v1.5.5-Full.zip** 并完整解压。打开 Chrome 或 Edge 的扩展管理页，开启开发者模式，选择「加载已解压的扩展程序」，选中直接包含 `manifest.json` 的目录。升级前先停止监看，避免同时启用两份扩展。可在设置页底部确认版本号。
+
+          **隐私提醒**　自动登录默认关闭。开启后仍会在本机明文保存登录信息，建议直接在校方页面手动登录。旧版用户如看到残留信息提示，请点击「清除密码」。
+
+          请遵守学校选课规定，结果以教务系统个人课表为准。已通过离线测试，未使用真实账号验证线上选课流程。
+          NOTES
+          gh release create v1.5.5 SCU-Seat-Watch-v1.5.5-Full.zip --target "$TARGET" --title 'SCU Seat Watch v1.5.5' --notes-file "$RUNNER_TEMP/notes.md" --latest
