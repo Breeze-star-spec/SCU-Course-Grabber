@@ -149,3 +149,12 @@ select{font-size:12px;line-height:18px;padding:4px 7px;min-width:90px}
  .fieldTitle .ico{display:none}
  .line .end small{display:none}
 }
+.filters{display:flex;align-items:center;gap:8px;margin-top:9px}
+#courseSearch{flex:1;width:0;background:var(--faint);padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+#selectedOnly{font-size:12px;white-space:nowrap;padding:7px 10px}
+#selectedOnly[aria-pressed=true]{background:var(--tint);color:var(--wine);border-color:#cc91a0}
+#noMatch{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px;background:var(--faint);border-radius:8px;color:var(--muted);margin-top:8px}
+#selectionHint{display:block;margin-top:6px;color:#85470f}
+#savedState{line-height:1.5;max-width:75%}
+#buildVersion{margin-right:auto;padding-left:3px}
+#filters:not([hidden])~#choices{max-height:116px}

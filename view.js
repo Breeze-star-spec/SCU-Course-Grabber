@@ -31,27 +31,59 @@
     by('summary').textContent = isSetup ? (n ? '已选 '+n+' 个教学班' : '尚未选择教学班') : n+' 个教学班';
     by('mode').textContent = by('auto').checked ? '已开启' : '仅提醒';
   }
+  function filterChoices() {
+    const rows=by('choices').children;
+    const query=by('courseSearch').value.trim().toUpperCase().split(/\s+/).filter(Boolean);
+    const only=by('selectedOnly').getAttribute('aria-pressed')==='true';
+    let shown=0;
+    const unmatched=new Set(by('ids').value.toUpperCase().split(/[\s,，;；]+/).filter(Boolean));
+    for(const row of rows) {
+      const box=row.querySelector('input');
+      if (!box) continue;
+      const search=(box.value+' '+(row.dataset.courseName||'')).toUpperCase();
+      unmatched.delete(box.value.toUpperCase());
+      row.hidden=(only && !box.checked) || !query.every(term=>search.includes(term));
+      if(!row.hidden) shown++;
+    }
+    by('filters').hidden=!rows.length;
+    by('choices').hidden=!shown;
+    by('noMatch').hidden=!rows.length || shown>0;
+    by('emptyText').textContent=only && !query.length?'当前列表中没有勾选的班级':'没有匹配的教学班';
+    by('listSize').textContent=rows.length ? (query.length || only ? shown+' / '+rows.length : String(rows.length)) : '';
+    by('selectionHint').hidden=!rows.length || !unmatched.size;
+    by('selectionHint').textContent=unmatched.size ? '有 '+unmatched.size+' 个填写的班级未在当前列表中显示，请核对编号。':'';
+    summary();
+  }
+  by('courseSearch').addEventListener('input',filterChoices);
+  by('selectedOnly').addEventListener('click',()=>{
+    const button=by('selectedOnly');
+    button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
+    filterChoices();
+  });
+  by('resetFilter').addEventListener('click',()=>{
+    by('courseSearch').value='';
+    by('selectedOnly').setAttribute('aria-pressed','false');
+    filterChoices();
+    by('courseSearch').focus();
+  });
   function formatChoices() {
     const labels = by('choices').children;
-    by('listSize').textContent = labels.length ? String(labels.length) : '';
     by('guide').hidden = !!labels.length;
     for (const label of labels) {
       const box = label.querySelector('input');
       if (!box || label.querySelector('.courseLabel')) continue;
       const key = box.value;
       const raw = label.textContent.trim();
-      if (!raw.startsWith(key)) continue;
-      const rest = raw.slice(key.length).replace(/^\s*·\s*/,'').trim();
-      const match = rest.match(/(?:^|\s·\s)余\s*(\d+)$/);
-      const title = (match ? rest.slice(0, match.index) : rest).trim();
+      const title = label.dataset.courseName;
+      const seats = label.dataset.seats;
       const group = element('span','','courseLabel');
       if (title) group.append(element('b',title));
       group.append(element('code',key));
       label.title = raw;
       // Keep the original checkbox element, including its change handler.
-      label.replaceChildren(box,group,badge(match ? '余 '+match[1]+' 人' : '待查询'));
+      label.replaceChildren(box,group,badge(seats ? '余 '+seats+' 人' : '待查询'));
     }
-    summary();
+    filterChoices();
   }
   function formatCounts() {
     for (const line of by('counts').children) {
@@ -81,8 +113,8 @@
     new MutationObserver(fn).observe(by(id),{childList:true});
     fn();
   }
-  by('ids').addEventListener('input',summary);
-  by('choices').addEventListener('change',summary);
+  by('ids').addEventListener('input',filterChoices);
+  by('choices').addEventListener('change',filterChoices);
   by('auto').addEventListener('change',summary);
   new MutationObserver(summary).observe(by('setup'),{attributes:true, attributeFilter:['hidden']});
   new MutationObserver(() => {

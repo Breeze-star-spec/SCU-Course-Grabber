@@ -21,10 +21,16 @@
 <div id="setup">
  <div class="scroll" id="setupContent">
   <section class="picker">
-   <div class="row titlebar"><h2>选择教学班<span id="listSize"></span></h2><button id="scan" class="link"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9a8.3 8.3 0 1 0-.7 8M20 4v5h-5"/></svg>重新识别</button></div>
+   <div class="row titlebar"><h2>选择教学班<span id="listSize" aria-live="polite"></span></h2><button id="scan" class="link"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9a8.3 8.3 0 1 0-.7 8M20 4v5h-5"/></svg>重新识别</button></div>
    <p id="guide">请在教务选课页先查询一次。</p>
    <select id="frame" aria-label="查询区域" hidden></select>
+   <div class="filters" id="filters" hidden>
+    <input id="courseSearch" type="search" maxlength="80" autocomplete="off" aria-label="搜索已识别的课程" placeholder="搜课名、课程号或课序号" aria-controls="choices">
+    <button id="selectedOnly" type="button" aria-pressed="false" aria-controls="choices">只看已选</button>
+   </div>
    <div id="choices" aria-label="可选教学班"></div>
+   <div id="noMatch" hidden><span id="emptyText"></span><button id="resetFilter" class="link" type="button">清除筛选</button></div>
+   <small id="selectionHint" role="status" hidden></small>
    <div class="row fieldTitle"><label for="ids"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 16 12-12q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM14 6l4 4M13 21h8"/></svg>课程号_课序号</label><small id="manualHint">每行一个，保留前导零</small></div>
    <textarea id="ids" rows="2" spellcheck="false" aria-describedby="manualHint" placeholder="例如  104294020_01"></textarea>
   </section>
@@ -42,31 +48,31 @@
 </div>
 <section id="status" hidden>
  <div class="scroll">
-  <section class="statbox"><div id="stats"></div><div class="notice"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10c0-9 14-9 14 0 0 6 2 6 2 7H3c0-1 2-1 2-7M10 20q2 3 4 0M12 2v1"/></svg><strong id="message"></strong></div></section>
+  <section class="statbox"><div id="stats"></div><div class="notice"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10c0-9 14-9 14 0 0 6 2 6 2 7H3c0-1 2-1 2-7M10 20q2 3 4 0M12 2v1"/></svg><strong id="message" role="status"></strong></div></section>
   <div class="listhead row"><h2>监看列表</h2><small>以个人课表为准</small></div>
-  <div id="counts"></div>
+  <div id="counts" aria-label="各班监看状态"></div>
  </div>
  <div class="actions row"><button id="stop">停止监看</button><button id="focus" class="primary">返回教务页</button></div>
 </section>
 </div>
 <section id="prefs" class="scroll" hidden>
  <div class="pref row"><div><h2>桌面通知</h2><small>检查浏览器能否发出提醒</small></div><button id="test" class="link"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10c0-9 14-9 14 0 0 6 2 6 2 7H3c0-1 2-1 2-7M10 20q2 3 4 0M12 2v1"/></svg>测试通知</button></div>
- <div class="privacy"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 8 3v6c0 5-5 9-8 11-3-2-8-6-8-11V5zM8 12l3 3 5-6"/></svg><div><b>账号安全</b><p>插件会在本机明文保存账号和密码。关闭自动登录后，仍需点击“清除密码”才能删除。</p></div></div>
+ <div class="privacy"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 8 3v6c0 5-5 9-8 11-3-2-8-6-8-11V5zM8 12l3 3 5-6"/></svg><div><b>账号安全</b><p>插件会在本机明文保存账号和密码。关闭自动登录会删除插件保存的账号和密码。公共电脑请使用学校页面手动登录。</p></div></div>
  <div class="ocr-box pref">
   <label class="auto"><input id="ocrEnabled" type="checkbox"> 本地 OCR 自动填验证码</label>
   <div class="ocr-bar"><span id="ocrHint">识别登录页与选课验证码，全程本地运行</span><button class="link" id="ocrRetry" type="button">立即识别</button></div>
 </div>
 <div class="login-box pref">
   <label class="auto"><input id="autoLoginEnabled" type="checkbox"> 自动登录（登录页自动提交，最多 2 次）</label>
-  <div class="login-fields">
+  <div class="login-fields" id="loginFields" hidden>
     <input id="loginUser" type="text" aria-label="学号或账号" placeholder="学号 / 账号" autocomplete="off" spellcheck="false">
     <input id="loginPass" type="password" aria-label="密码" placeholder="密码" autocomplete="new-password">
   </div>
-  <div class="ocr-bar"><span id="autoLoginHint">默认关闭；验证码错才重试，密码错/锁定立即停</span><button class="link" id="autoLoginNow" type="button">本页立即登录</button></div>
-  <div class="ocr-bar"><span class="muted">密码明文存于本机浏览器存储，公共电脑勿开</span><button class="link" id="autoLoginClear" type="button">清除密码</button></div>
+  <div class="ocr-bar"><span id="autoLoginHint">默认关闭；验证码错才重试，密码错/锁定立即停</span><button class="link" id="autoLoginNow" type="button" hidden>本页立即登录</button></div>
+  <div class="ocr-bar"><span class="muted" id="savedState" role="status">检查保存状态…</span><button class="link" id="autoLoginClear" type="button">清除密码</button></div>
 </div>
 
- <footer>川大余课提醒 · v1.5.4<span>请保持教务页打开并登录</span></footer>
+ <footer>川大余课提醒 · <span id="buildVersion"></span><span>请保持教务页打开并登录</span></footer>
 </section>
 </main>
 <p id="note" role="status"></p><script src="popup.js"></script><script src="view.js"></script></body></html>

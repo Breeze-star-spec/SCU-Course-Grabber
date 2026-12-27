@@ -27,6 +27,8 @@ function render() {
   reset();
   const p=current();
   $('choices').replaceChildren();
+  $('courseSearch').value='';
+  $('selectedOnly').setAttribute('aria-pressed','false');
   $('start').disabled=!p;
   if(!p) return;
   $('guide').textContent=p.choices.length?'勾选课程或直接填写。列表数字是页面当前显示值。':'已找到查询按钮。请手动填写当前筛选范围内的教学班。';
@@ -35,6 +37,8 @@ function render() {
     const label=document.createElement('label'),input=document.createElement('input');
     label.className='entry';input.type='checkbox';input.checked=selected.includes(key);
     input.value=key;
+    label.dataset.courseName=name||'';
+    label.dataset.seats=seats==null?'':String(seats);
     label.append(input,document.createTextNode([key,name,seats===null?'':'余 '+seats].filter(Boolean).join(' · ')));
     input.onchange=()=>{
       const list=new Set(ids());
@@ -175,19 +179,49 @@ function pollAutoLoginHint() {
     if(++n>=10) clearInterval(autoLoginPoll);
   },1200);
 }
+function showLoginFields(enabled) {
+  $('loginFields').hidden=!enabled;
+  $('autoLoginNow').hidden=!enabled;
+}
+async function clearLocalLogin() {
+  clearInterval(autoLoginPoll);
+  $('autoLoginEnabled').checked=false;
+  $('autoLoginEnabled').disabled=true;
+  $('autoLoginClear').disabled=true;
+  $('loginUser').value='';
+  $('loginPass').value='';
+  showLoginFields(false);
+  try {
+    await chrome.storage.local.set({autoLoginEnabled:false});
+    await chrome.storage.local.remove(['loginUser','loginPass','autoLoginRecs']);
+    $('savedState').textContent='已清除插件保存的账号和密码';
+    $('autoLoginHint').textContent='自动登录已关闭';
+  } catch {
+    $('savedState').textContent='未能确认清除成功，请重试并检查扩展存储。';
+  } finally {
+    $('autoLoginEnabled').disabled=false;
+    $('autoLoginClear').disabled=false;
+  }
+  if(ocrSupported) {try {await sendAutoLogin({type:'scu-autologin-config',enabled:false});} catch {}}
+}
 async function persistAutoLoginCreds(enabled) {
-  const autoLoginEnabled=enabled!==undefined?enabled:$('autoLoginEnabled').checked;
+  if(!enabled || !$('autoLoginEnabled').checked) return;
+  const autoLoginEnabled=enabled;
   const loginUser=$('loginUser').value.trim(), loginPass=$('loginPass').value;
   await chrome.storage.local.set({autoLoginEnabled,loginUser,loginPass});
-  return {autoLoginEnabled,loginUser,loginPass};
+  if($('autoLoginEnabled').checked) $('savedState').textContent=loginUser||loginPass?'本机已保存登录信息（明文）':'尚未保存登录信息';
 }
 $('autoLoginEnabled').onchange=async()=>{
   const enabled=$('autoLoginEnabled').checked;
+  if(!enabled) return clearLocalLogin();
+  showLoginFields(true);
   if(enabled && $('ocrEnabled') && !$('ocrEnabled').checked) {
     await chrome.storage.local.set({ocrEnabled:true});
     $('ocrEnabled').checked=true;
   }
+  if(!$('autoLoginEnabled').checked) return;
   await persistAutoLoginCreds(enabled);
+  if(!$('autoLoginEnabled').checked) return;
   if(ocrSupported) {
     try {await sendAutoLogin({type:'scu-autologin-config',enabled});} catch {}
   }
@@ -198,15 +232,9 @@ $('autoLoginEnabled').onchange=async()=>{
 };
 $('loginUser').onchange=()=>{if($('autoLoginEnabled').checked)persistAutoLoginCreds(true);};
 $('loginPass').onchange=()=>{if($('autoLoginEnabled').checked)persistAutoLoginCreds(true);};
-$('autoLoginClear').onclick=async()=>{
-  $('loginUser').value='';$('loginPass').value='';
-  $('autoLoginEnabled').checked=false;
-  await chrome.storage.local.set({autoLoginEnabled:false});
-  await chrome.storage.local.remove(['loginUser','loginPass','autoLoginRecs']);
-  if(ocrSupported) {try {await sendAutoLogin({type:'scu-autologin-config',enabled:false});} catch {}}
-  $('autoLoginHint').textContent='已清除本机保存的账号密码并关闭自动登录';
-};
+$('autoLoginClear').onclick=clearLocalLogin;
 $('autoLoginNow').onclick=async()=>{
+  if(!$('autoLoginEnabled').checked) return;
   const u=$('loginUser').value.trim(), p=$('loginPass').value;
   if(!u || !p) {
     // Allow manual run with credentials already typed into the page itself.
@@ -225,6 +253,7 @@ $('autoLoginNow').onclick=async()=>{
   }
 };
 (async()=>{
+  $('buildVersion').textContent='v'+chrome.runtime.getManifest().version;
   const tab=(await chrome.tabs.query({active:true,currentWindow:true}))[0];
   tabId=tab.id;
   try {
@@ -238,8 +267,13 @@ $('autoLoginNow').onclick=async()=>{
   $('dedupCourse').checked=d.dedupCourse!==false;
   $('ocrEnabled').checked=d.ocrEnabled!==false;
   $('autoLoginEnabled').checked=d.autoLoginEnabled===true;
-  $('loginUser').value=d.loginUser||'';
-  $('loginPass').value=d.loginPass||'';
+  const enabled=d.autoLoginEnabled===true;
+  showLoginFields(enabled);
+  $('loginUser').value=enabled ? d.loginUser||'' : '';
+  $('loginPass').value=enabled ? d.loginPass||'' : '';
+  $('savedState').textContent=d.loginUser||d.loginPass
+    ? (enabled?'本机已保存登录信息（明文）':'发现旧版保留的登录信息，请点右侧清除')
+    : '未保存登录信息';
   refreshOcrStatus();
   refreshAutoLoginHint();
   $('ids').value=d.draft||'';

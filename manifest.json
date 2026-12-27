@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "川大余课提醒",
   "description": "持续多课蹲抢（已选记录确认，同课去重两阶段无顺序结算且在途互斥），本地 OCR 与可选自动登录。",
-  "version": "1.5.4",
+  "version": "1.5.5",
   "minimum_chrome_version": "116",
   "permissions": [
     "activeTab",
