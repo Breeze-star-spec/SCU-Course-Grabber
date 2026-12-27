@@ -7,6 +7,7 @@
 
 <p align="center">
   <strong><a href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.8/SCU-Course-Grabber-v1.5.8-Full.zip">📦 下载 v1.5.8 完整版（ZIP）</a></strong>
+  　·　<a href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.8/SCU-Course-Grabber-Updater.exe">Windows 更新器</a>
   　·　<a href="https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/latest">最新发布</a>
   　·　<a href="#安装与更新">安装与更新</a>
   　·　<a href="#常见问题">常见问题</a>
@@ -30,9 +31,11 @@
 
 从 v1.5.8 起，扩展默认每天检查一次本仓库的最新正式版。有新版时，「设置」旁会出现「新」标记，同一版本最多推送一次桌面通知。点击通知可查看发布说明。也可以在「设置 → 版本更新」中手动检查，或关闭每天自动检查。
 
-发现新版后，点击「下载完整包」。如果作者还没上传完整包，可先查看发布页。扩展只检查版本，不会自动安装、替换本地文件或中断监看。
+**Windows 用户可以免解压更新。** [下载独立更新器](https://github.com/Breeze-star-spec/SCU-Course-Grabber/releases/download/v1.5.8/SCU-Course-Grabber-Updater.exe)，将它放到已安装扩展的 `manifest.json` 旁边。以后收到新版提醒，先停止监看，双击更新器。看到「文件更新完成」后，在浏览器扩展管理页点击「重新加载」，再刷新教务页。
 
-**从旧版升级**　先停止监看。将新文件解压到原目录并覆盖，在扩展管理页点「重新加载」，再刷新教务页。如果改用新目录，请先停用旧扩展。可在「设置」底部核对版本号。
+更新器只在双击时运行。它检查本仓库最新正式版，核对完整包的 SHA-256，备份并替换运行文件。放在其他位置时，首次启动请选择已加载的 `manifest.json`。详见[更新器说明与源码](tools/windows-updater/)。此工具未做代码签名，原 ZIP 安装方式仍然可用。
+
+**手动升级**　先停止监看。将新文件解压到原目录并覆盖，在扩展管理页点「重新加载」，再刷新教务页。如果改用新目录，请先停用旧扩展。可在「设置」底部核对版本号。
 
 ## 第一次监看
 

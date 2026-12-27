@@ -5,3 +5,6 @@
 # OS metadata
 .DS_Store
 Thumbs.db
+
+# Windows updater build outputs
+/tools/windows-updater/*.exe
