@@ -469,7 +469,7 @@ chrome.runtime.onMessage.addListener((m,sender,send)=>{
       case 'stop': return serial(async()=>{
         await chrome.alarms.clear(alarm);await chrome.notifications.clear(notice);await save({state:'idle'});return true;
       });
-      case 'test': await notify('川大蹲课助手 · 测试','能看到这条消息，说明浏览器已发出通知。','test');return true;
+      case 'test': await notify('SCU Course Grabber · 测试','能看到这条消息，说明浏览器已发出通知。','test');return true;
       case 'focus': await focus();return true;
     }
   })().then(data=>send({data}),err=>send({error:err.message}));

@@ -1,4 +1,4 @@
-/* SCU Course Grabber (川大蹲课助手) • popup appearance */
+/* SCU Course Grabber • popup appearance */
 :root{font:14px/1.5 "PingFang SC","Microsoft YaHei UI","Noto Sans CJK SC",system-ui,sans-serif;color:#24262e}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -25,10 +25,10 @@ body:not(.seat) main footer{border-top:1px solid #eee;margin-top:22px;padding-to
 .seat input,.seat textarea,.seat select{min-width:0}
 .seat .ico{flex:none}
 .mast{flex:none;position:relative;display:block;overflow:hidden;padding:14px 19px 13px;color:#FFF8F0;background:linear-gradient(115deg,#991E14 0%,#BA2D18 56%,#C93B20 100%)}
-.mast h1{font-family:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;font-size:21px;letter-spacing:1px;font-weight:700;line-height:25px}
+.mast h1{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:20px;letter-spacing:.2px;font-weight:700;line-height:25px}
 .brandRow{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
 .brandLogo{width:46px;height:46px;flex:none;border-radius:11px;filter:drop-shadow(0 3px 6px rgba(70,10,4,.26))}
-.brandSub{font-size:10px;font-weight:600;letter-spacing:1.7px;line-height:14px;color:#FFE0BD;margin-top:2px}
+.brandSub{font-size:11px;font-weight:600;letter-spacing:1px;line-height:14px;color:#FFE0BD;margin-top:3px}
 .gate{position:absolute;right:-4px;bottom:0;width:148px;color:#FFE4BE;opacity:.3;pointer-events:none}
 .meta{position:relative;z-index:1;display:flex;gap:10px;align-items:center;margin-top:9px;font-size:12px;line-height:18px;color:#FFECE5}
 #phase{display:flex;align-items:center;gap:6px;color:#FFF8F0;background:#FFF5EB26;padding:2px 9px;border-radius:999px;font-size:11.5px;line-height:16px}
