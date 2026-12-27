@@ -1,8 +1,8 @@
-<h1 align="center">川大余课提醒 · SCU Seat Watch</h1>
+<h1 align="center">川大蹲课助手 · SCU Course Grabber</h1>
 
 <p align="center">
-  在四川大学本科教务系统中关注教学班。有空位时，点桌面通知回到选课页。<br>
-  <sub>桌面版 Chrome / Edge 116+　·　最多关注 20 个教学班　·　支持离线演示</sub>
+  在四川大学本科教务系统监看余量、持续蹲抢教学班。内置本地 OCR 验证码识别与可选自动登录。<br>
+  <sub>桌面版 Chrome / Edge 116+　·　最多关注 20 个教学班 / 持续蹲抢 10 个　·　支持离线演示</sub>
 </p>
 
 <p align="center">
@@ -24,7 +24,7 @@
 1. **[下载完整包](https://github.com/Breeze-star-spec/SCU-Seat-Watch/releases/download/v1.5.5/SCU-Seat-Watch-v1.5.5-Full.zip)**，解压到准备长期保留的文件夹。后续版本请到[最新发布](https://github.com/Breeze-star-spec/SCU-Seat-Watch/releases/latest)下载名称以 `-Full.zip` 结尾的附件。
 2. **打开扩展管理页**。在 Chrome 地址栏输入 `chrome://extensions`，或在 Edge 输入 `edge://extensions`。
 3. **开启开发者模式**，点击「加载已解压的扩展程序」，选中直接包含 `manifest.json` 的文件夹。安装后请保留该目录。
-4. **固定「川大余课提醒」**，在「设置」里点「测试通知」。想先熟悉界面，可以打开「离线演示」，无需登录教务系统。
+4. **固定「川大蹲课助手」**，在「设置」里点「测试通知」。想先熟悉界面，可以打开「离线演示」，无需登录教务系统。
 
 **从旧版升级**　先停止监看。将新文件解压到原目录并覆盖，在扩展管理页点「重新加载」，再刷新教务页。如果改用新目录，请先停用旧扩展。可在「设置」底部核对版本号。
 

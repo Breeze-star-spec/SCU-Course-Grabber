@@ -1,5 +1,6 @@
 # Local release archives belong in GitHub Releases.
 /SCU-Seat-Watch-*.zip
+/SCU-Course-Grabber-*.zip
 
 # OS metadata
 .DS_Store
