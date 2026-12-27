@@ -42,7 +42,7 @@ async function run() {
     await page.goto(pathToFileURL(resolve('popup.html')).href);
     await page.locator('.entry .courseLabel').first().waitFor();
     // A neutral frame surrounds the popup. Keep all in-popup styles and text from the release.
-    await page.addStyleTag({content: 'html{padding:16px;background:#f7f3f2}body.seat{border-radius:14px;box-shadow:0 5px 14px #4a20251a,0 0 0 1px #39000b12}'});
+    await page.addStyleTag({content: 'html{height:100%;display:grid;place-items:center;padding:16px;background:#f7f3f2}body.seat{border-radius:14px;box-shadow:0 5px 14px #4a20251a,0 0 0 1px #39000b12}'});
     await page.locator('#courseSearch').fill('信号');
     await page.locator('#courseSearch').blur();
     await page.evaluate(() => document.fonts.ready);
@@ -55,8 +55,8 @@ async function run() {
     await capture('courses');
     await page.evaluate(ids => display({
       state:'hit', period:0.5, checked:Date.parse('2026-12-20T09:35:00+08:00'),
-      ids, counts:[0,3,0,0,0], round:11, message:ids[1]+' 余 3 人。已暂停，请手动选课。'
-    }), choices.slice(0,5).map(c => c.key));
+      ids, counts:[0,3,0,0], round:11, message:ids[1]+' 余 3 人。已暂停，请手动选课。'
+    }), choices.slice(0,4).map(c => c.key));
     await page.locator('#counts .badge[data-tone="green"]').waitFor();
     await capture('availability');
   } finally { await browser.close(); }
